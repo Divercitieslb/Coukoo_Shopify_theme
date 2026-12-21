@@ -1,20 +1,23 @@
 {%- comment -%}
-  Where a collection sits in the main menu: "top" (a department), "child:<department handle>" (a sub-category), or
-  nothing. handle.
+  Where a collection sits among the departments (the main menu, or without one the collections: see dept-tree):
+  "top" (a department), "child:<department handle>" (a sub-category), or nothing. handle.
 {%- endcomment -%}
 {%- liquid
   assign role = ''
-  assign menu = linklists[settings.main_menu]
-  for top in menu.links
-    if top.type == 'collection_link'
-      if top.object.handle == handle
-        assign role = 'top'
+  capture tree
+    render 'dept-tree', always: true
+  endcapture
+  assign tops = tree | strip | split: '|'
+  for t in tops
+    assign parts = t | split: '>'
+    assign h = parts.first
+    if h == handle
+      assign role = 'top'
+    elsif parts.size > 1
+      assign kids = parts.last | split: '+'
+      if kids contains handle
+        assign role = 'child:' | append: h
       endif
-      for child in top.links
-        if child.type == 'collection_link' and child.object.handle == handle
-          assign role = 'child:' | append: top.object.handle
-        endif
-      endfor
     endif
   endfor
   echo role

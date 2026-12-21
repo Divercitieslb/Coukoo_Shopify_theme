@@ -5,8 +5,11 @@
     <button class="btn btn-dark" type="button" data-focus-search>{% render 'icon', name: 'search' %}Search the store</button>
     <a class="btn btn-line" href="{{ routes.root_url }}">Go to the home page</a></p>
   <div class="subcats nf-cats">
-    {%- for top in linklists[settings.main_menu].links -%}
-      {%- if top.type == 'collection_link' -%}{%- capture ic -%}{% render 'icon-for', handle: top.object.handle, fallback: 'grid' %}{%- endcapture -%}<a class="chip" href="{{ top.url }}">{% render 'icon', name: ic %}{{ top.title | escape }}</a>{%- endif -%}
+    {%- capture tree -%}{% render 'dept-tree', always: true %}{%- endcapture -%}
+    {%- assign tops = tree | strip | split: '|' -%}
+    {%- for t in tops -%}
+      {%- assign h = t | split: '>' | first -%}
+      {%- capture ic -%}{% render 'icon-for', handle: h, fallback: 'grid' %}{%- endcapture -%}<a class="chip" href="{{ collections[h].url }}">{% render 'icon', name: ic %}{{ collections[h].title | escape }}</a>
     {%- endfor -%}
   </div>
 </div>

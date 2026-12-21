@@ -13,6 +13,10 @@
     assign dept = role | remove: 'child:'
   endif
   assign menu = linklists[settings.main_menu]
+  capture tree
+    render 'dept-tree'
+  endcapture
+  assign tops = tree | strip | split: '|'
   assign sizes = '(min-width:1400px) 750px, (min-width:768px) calc(57vw - 32px), calc(100vw - 32px)'
   assign fid = 'facets-' | append: section.id
   assign sort_by = c.sort_by | default: c.default_sort_by
@@ -44,6 +48,20 @@
 </div>
 <div class="wrap" id="products" data-listing="{{ section.id }}">
   {%- capture chips -%}
+    {%- for t in tops -%}
+      {%- assign parts = t | split: '>' -%}
+      {%- assign h = parts.first -%}
+      {%- if c.handle == 'all' -%}
+        {%- capture ic -%}{% render 'icon-for', handle: h, fallback: 'grid' %}{%- endcapture -%}
+        <a class="chip" href="{{ collections[h].url }}">{% render 'icon', name: ic %}{{ collections[h].title | escape }}</a>
+      {%- elsif h == dept and parts.size > 1 -%}
+        {%- assign kids = parts.last | split: '+' -%}
+        {%- for kh in kids -%}
+          {%- capture ic -%}{% render 'icon-for', handle: kh, fallback: 'tag' %}{%- endcapture -%}
+          <a class="chip{% if kh == c.handle %} is-on{% endif %}" href="{{ collections[kh].url }}"{% if kh == c.handle %} aria-current="page"{% endif %}>{% render 'icon', name: ic %}{{ collections[kh].title | escape }}</a>
+        {%- endfor -%}
+      {%- endif -%}
+    {%- endfor -%}
     {%- for top in menu.links -%}
       {%- if c.handle == 'all' -%}
         {%- if top.type == 'collection_link' -%}

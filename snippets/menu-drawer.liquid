@@ -1,8 +1,11 @@
 {%- comment -%}
   Phones and tablets: the departments as an accordion (the main menu: each department and its sub-categories), then
-  shortcuts and the help menu (theme settings). Outside the header, so the header's tuck never moves it.
+  shortcuts and the help menu (theme settings). Outside the header, so the header's tuck never moves it. While the main
+  menu links to no collection, the departments are the collections (snippets/dept-tree).
 {%- endcomment -%}
 {%- assign menu = linklists[settings.main_menu] -%}
+{%- capture tree -%}{% render 'dept-tree' %}{%- endcapture -%}
+{%- assign tops = tree | strip | split: '|' -%}
 <div class="drawer" id="menu" role="dialog" aria-modal="true" aria-labelledby="menu-h" aria-hidden="true"><div class="scrim"></div>
   <div class="panel panel-l">
     <div class="panel-hd menu-hd"><h2 id="menu-h" class="vh">Departments</h2>
@@ -10,6 +13,24 @@
       <button class="icon-btn" type="button" data-close aria-label="Close the menu">{% render 'icon', name: 'close' %}</button>
     </div>
     <div class="panel-bd">
+      {%- for t in tops -%}
+        {%- assign parts = t | split: '>' -%}
+        {%- assign c = collections[parts.first] -%}
+        {%- capture pic -%}{% render 'dept-media', collection: c, sizes: '48px', dept: c.handle %}{%- endcapture -%}
+        {%- if parts.size > 1 -%}
+          {%- assign kids = parts.last | split: '+' -%}
+          <div class="acc-item">
+            <button class="acc-btn" type="button" aria-expanded="false" aria-controls="m-d{{ forloop.index }}">{{ pic }}{{ c.title | escape }}{% render 'icon', name: 'chev-d', class: 'ic chev' %}</button>
+            <div class="acc-list" id="m-d{{ forloop.index }}" hidden>
+              <a class="all" href="{{ c.url }}">Shop all {{ c.title | escape }}</a>
+              {%- for k in kids -%}<a href="{{ collections[k].url }}">{{ collections[k].title | escape }}</a>{%- endfor -%}
+            </div>
+          </div>
+        {%- else -%}
+          <div class="acc-item"><a class="acc-btn" href="{{ c.url }}" style="text-decoration:none">{{ pic }}{{ c.title | escape }}</a></div>
+        {%- endif -%}
+      {%- endfor -%}
+      {%- if tops.size == 0 -%}
       {%- for top in menu.links -%}
         {%- capture pic -%}{%- if top.type == 'collection_link' -%}{% render 'dept-media', collection: top.object, sizes: '48px', dept: top.object.handle %}{%- endif -%}{%- endcapture -%}
         {%- if top.links.size > 0 -%}
@@ -24,6 +45,7 @@
           <div class="acc-item"><a class="acc-btn" href="{{ top.url }}" style="text-decoration:none">{{ pic }}{{ top.title | escape }}</a></div>
         {%- endif -%}
       {%- endfor -%}
+      {%- endif -%}
       <div class="menu-links">
         <a href="{{ routes.all_products_collection_url }}">{% render 'icon', name: 'grid' %}All products</a>
         {%- if settings.wishlist_page != blank -%}<a href="{{ settings.wishlist_page.url }}">{% render 'icon', name: 'heart' %}Saved items</a>{%- endif -%}

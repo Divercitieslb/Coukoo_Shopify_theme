@@ -1,0 +1,11 @@
+{%- comment -%} One "Our picks" tab's products: four from the collection, those with a photo first, then "Shop all". collection. {%- endcomment -%}
+<div class="grid">
+  {%- assign shown = 0 -%}
+  {%- for p in collection.products limit: 24 -%}
+    {%- if shown < 4 and p.featured_media != blank -%}{% render 'product-card', product: p %}{%- assign shown = shown | plus: 1 -%}{%- endif -%}
+  {%- endfor -%}
+  {%- for p in collection.products limit: 24 -%}
+    {%- if shown < 4 and p.featured_media == blank -%}{% render 'product-card', product: p %}{%- assign shown = shown | plus: 1 -%}{%- endif -%}
+  {%- endfor -%}
+</div>
+<div class="tab-more"><a class="btn btn-line" href="{{ collection.url }}">Shop all {{ collection.title | escape }}</a></div>

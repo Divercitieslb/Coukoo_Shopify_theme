@@ -1,0 +1,74 @@
+{%- comment -%}
+  The departments as collection handles: "department>sub+sub|department>sub+sub".
+  When the main menu links to collections, the menu is the departments: this prints nothing, or with always: true the
+  menu's departments and their sub-categories. When it doesn't (a new store's menu is Home, Catalog, Contact), the
+  departments come from the collections themselves: the theme's eight departments that exist and hold products, each
+  with its sub-categories that do; if there are none, the store's own collections that hold products (up to 8). So the
+  categories show before anyone sets up a menu.
+{%- endcomment -%}
+{%- liquid
+  assign out = ''
+  assign menu = linklists[settings.main_menu]
+  assign from_menu = false
+  for top in menu.links
+    if top.type == 'collection_link'
+      assign from_menu = true
+    endif
+  endfor
+  if from_menu
+    if always
+      for top in menu.links
+        if top.type == 'collection_link'
+          assign ks = ''
+          for k in top.links
+            if k.type == 'collection_link'
+              if ks != blank
+                assign ks = ks | append: '+'
+              endif
+              assign ks = ks | append: k.object.handle
+            endif
+          endfor
+          if out != blank
+            assign out = out | append: '|'
+          endif
+          assign out = out | append: top.object.handle | append: '>' | append: ks
+        endif
+      endfor
+    endif
+  else
+    assign map = 'electronics>phone-accessories+audio+smart-home|home-kitchen>kitchen+home-decor+storage|beauty>skin-care+hair-care+fragrance|fashion>women+men+bags-accessories|kids-toys>toys+baby|sports-outdoors>fitness+outdoors|tools-car>tools+car-accessories|office-school>stationery+school-supplies' | split: '|'
+    for d in map
+      assign parts = d | split: '>'
+      assign h = parts.first
+      if collections[h].all_products_count > 0
+        assign kids = parts.last | split: '+'
+        assign ks = ''
+        for k in kids
+          if collections[k].all_products_count > 0
+            if ks != blank
+              assign ks = ks | append: '+'
+            endif
+            assign ks = ks | append: k
+          endif
+        endfor
+        if out != blank
+          assign out = out | append: '|'
+        endif
+        assign out = out | append: h | append: '>' | append: ks
+      endif
+    endfor
+    if out == blank
+      assign n = 0
+      for c in collections
+        if n < 8 and c.all_products_count > 0 and c.handle != 'all' and c.handle != 'frontpage' and c.handle != 'under-20'
+          if out != blank
+            assign out = out | append: '|'
+          endif
+          assign out = out | append: c.handle | append: '>'
+          assign n = n | plus: 1
+        endif
+      endfor
+    endif
+  endif
+  echo out
+-%}

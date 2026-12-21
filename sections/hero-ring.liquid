@@ -23,6 +23,29 @@
       endif
     endif
   endfor
+  assign ring = '' | split: ','
+  assign use_blocks = false
+  if n >= 4
+    assign use_blocks = true
+  else
+    capture tree
+      render 'dept-tree', always: true
+    endcapture
+    assign tops = tree | strip | split: '|'
+    assign hs = ''
+    for t in tops
+      assign h = t | split: '>' | first
+      assign slot = 'hero-o-' | append: h
+      capture has
+        render 'art', slot: slot, mode: 'has'
+      endcapture
+      if has == '1'
+        assign hs = hs | append: h | append: ','
+      endif
+    endfor
+    assign ring = hs | split: ','
+    assign n = ring.size
+  endif
   if n > 12
     assign n = 12
   endif
@@ -47,7 +70,7 @@
       <source media="(min-width:768px)" srcset="{{ wide_srcset }}" sizes="100vw" width="2752" height="1536">
       {% render 'art', slot: 'hero-stage-tall', sizes: '100vw', eager: true %}
     </picture></div>
-    {%- if n >= 4 -%}
+    {%- if use_blocks -%}
       <nav class="ho-ring" aria-label="Departments"><ul>
         {%- assign i = 0 -%}
         {%- for block in section.blocks -%}
@@ -67,6 +90,15 @@
               {%- assign i = i | plus: 1 -%}
             {%- endif -%}
           {%- endif -%}
+        {%- endfor -%}
+      </ul></nav>
+    {%- elsif n >= 4 -%}
+      <nav class="ho-ring" aria-label="Departments"><ul>
+        {%- for h in ring limit: n -%}
+          {%- assign c = collections[h] -%}
+          {%- assign slot = 'hero-o-' | append: h -%}
+          <li class="ho-o" style="{% render 'ring-pos', n: n, i: forloop.index0 %}">
+            <a href="{{ c.url }}"><span class="ho-i">{% render 'art', slot: slot, sizes: ring_sizes %}</span><span class="ho-l">{{ c.title | escape }}</span></a></li>
         {%- endfor -%}
       </ul></nav>
     {%- endif -%}

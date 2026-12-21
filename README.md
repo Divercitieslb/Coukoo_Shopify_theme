@@ -57,8 +57,14 @@ live store doesn't change until you publish it (step 9).
 
 ## 5. Collections
 
-Products > Collections > Create collection, one for each row of `shopify-collections.csv`: the title, "Automated", and
-the rule in the Rule column. **The handle must match the first column exactly** (Search engine listing > URL handle),
+**Quickest:** open Sidekick (Shopify's assistant, top of the admin) and paste `../delivery/sidekick-1-collections.txt`.
+It creates all 29 collections with the right handles; each department also takes its sub-categories' tags, so one tag
+per product is enough. Then paste `../delivery/sidekick-2-tags.txt`: it proposes a tag for every product and tags
+them only after you say yes. Check its list against the handles below. (`python work/sidekick_messages.py` rewrites
+both files from `shopify-collections.csv`.)
+
+By hand: Products > Collections > Create collection, one for each row of `shopify-collections.csv`: the title,
+"Automated", and the rule in the Rule column. **The handle must match the first column exactly** (Search engine listing > URL handle),
 for example `home-kitchen`: the menu, the home page and the theme's own department pictures find them by handle.
 `under-20` (price less than 20) feeds the home page's "Under $20" row. A collection's own image, if you add one,
 replaces the theme's picture for that department.
@@ -74,10 +80,13 @@ replaces the theme's picture for that department.
 | About COUKOO LB | `about` | `page.about` |
 | Saved items | `saved` | `page.wishlist` |
 
-**Online Store > Navigation**:
+**Online Store > Navigation** (optional for the departments):
 
 - **Main menu** (`main-menu`): the 8 departments, each a link to its collection, with its sub-categories nested
   under it (drag them in). This menu is the header, the mega menus, the phone menu and the sub-category chips.
+  Until it links to a collection, the theme builds all of these from the collections themselves: the 8 departments
+  that exist and hold products, each with its sub-categories that do (or, before those exist, the store's own
+  collections that hold products). Set the menu up only to change the order or the names.
 - **Help** (`help`, new): Contact us, Questions and answers, the shipping policy, the refund policy. Then, in
   Customize, open the footer's "Help" block and choose this menu (a new store has no Help menu, so the theme
   doesn't name one; until it's chosen, that column stays hidden).

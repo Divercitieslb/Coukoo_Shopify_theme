@@ -3,10 +3,15 @@
   button and suggestions as you type, Help, Saved and the round azure cart; from 1024 px the departments ride a navy bar,
   each opening its mega menu (sub-categories, three picks, its picture), and "All departments" opens them all.
   The departments are the main menu (theme settings): each top-level link to a collection, its sub-links the
-  sub-categories.
+  sub-categories. While the main menu links to no collection (a new store's Home, Catalog, Contact), they come from
+  the collections themselves (snippets/dept-tree), so the categories show before any menu is set up.
 {%- endcomment -%}
 {%- liquid
   assign menu = linklists[settings.main_menu]
+  capture tree
+    render 'dept-tree'
+  endcapture
+  assign tops = tree | strip | split: '|'
   assign wa = settings.whatsapp_number | strip
   assign cur = ''
   if template.name == 'collection'
@@ -64,17 +69,37 @@
     <div class="wrap">
       <button class="hd-cats" type="button" data-mega="all" aria-expanded="false" aria-controls="mega-all">{% render 'icon', name: 'grid' %}All departments</button>
       <ul>
-        {%- for top in menu.links -%}
-          {%- if top.type == 'collection_link' -%}
-            <li><a href="{{ top.url }}" data-mega="{{ top.object.handle }}" aria-expanded="false" aria-controls="mega-{{ top.object.handle }}"{% if cur == top.object.handle %} aria-current="page"{% endif %}>{{ top.title | escape }}</a></li>
-          {%- else -%}
-            <li><a href="{{ top.url }}"{% if top.active %} aria-current="page"{% endif %}>{{ top.title | escape }}</a></li>
-          {%- endif -%}
-        {%- endfor -%}
+        {%- if tops.size > 0 -%}
+          {%- for t in tops -%}
+            {%- assign h = t | split: '>' | first -%}
+            <li><a href="{{ collections[h].url }}" data-mega="{{ h }}" aria-expanded="false" aria-controls="mega-{{ h }}"{% if cur == h %} aria-current="page"{% endif %}>{{ collections[h].title | escape }}</a></li>
+          {%- endfor -%}
+        {%- else -%}
+          {%- for top in menu.links -%}
+            {%- if top.type == 'collection_link' -%}
+              <li><a href="{{ top.url }}" data-mega="{{ top.object.handle }}" aria-expanded="false" aria-controls="mega-{{ top.object.handle }}"{% if cur == top.object.handle %} aria-current="page"{% endif %}>{{ top.title | escape }}</a></li>
+            {%- else -%}
+              <li><a href="{{ top.url }}"{% if top.active %} aria-current="page"{% endif %}>{{ top.title | escape }}</a></li>
+            {%- endif -%}
+          {%- endfor -%}
+        {%- endif -%}
       </ul>
     </div>
   </nav>
   <div class="mega mega-all" id="mega-all"><div class="wrap mega-in">
+    {%- for t in tops -%}
+      {%- assign parts = t | split: '>' -%}
+      {%- assign h = parts.first -%}
+      {%- assign c = collections[h] -%}
+      <div class="mega-col">
+        <a href="{{ c.url }}" tabindex="-1" aria-hidden="true">{% render 'dept-media', collection: c, sizes: '320px', dept: h %}</a>
+        <h3><a href="{{ c.url }}">{{ c.title | escape }}</a></h3>
+        {%- if parts.size > 1 -%}
+          {%- assign kids = parts.last | split: '+' -%}
+          {%- for k in kids -%}<a class="s" href="{{ collections[k].url }}">{{ collections[k].title | escape }}</a>{%- endfor -%}
+        {%- endif -%}
+      </div>
+    {%- endfor -%}
     {%- for top in menu.links -%}
       {%- if top.type == 'collection_link' -%}
         <div class="mega-col">
@@ -106,6 +131,30 @@
       </div></div>
     {%- endif -%}
   {%- endfor -%}
+  {%- for t in tops -%}
+    {%- assign parts = t | split: '>' -%}
+    {%- assign c = collections[parts.first] -%}
+    <div class="mega" id="mega-{{ c.handle }}"><div class="wrap mega-in">
+      <div class="mega-intro"><h3>{{ c.title | escape }}</h3>
+        {%- if c.description != blank -%}<p>{{ c.description | strip_html | truncate: 140 }}</p>{%- endif -%}
+        <div class="mega-subs">
+          {%- if parts.size > 1 -%}
+            {%- assign kids = parts.last | split: '+' -%}
+            {%- for k in kids -%}
+              {%- assign kc = collections[k] -%}
+              <a class="mega-sub" href="{{ kc.url }}">{{ kc.title | escape }}{%- if kc.description != blank -%}<small>{{ kc.description | strip_html | truncate: 70 }}</small>{%- endif -%}</a>
+            {%- endfor -%}
+          {%- endif -%}
+        </div>
+      </div>
+      <div class="mega-picks"><h4>A few picks</h4>
+        {%- for p in c.products limit: 3 -%}
+          <a class="mega-pick" href="{{ p.url }}">{% render 'product-media', product: p, sizes: '200px' %}{{ p.title | escape }}<small>{% if p.price_varies %}From {% endif %}{{ p.price_min | money }}</small></a>
+        {%- endfor -%}
+      </div>
+      <a class="mega-feature" href="{{ c.url }}">{% render 'dept-media', collection: c, sizes: '460px', dept: c.handle %}<span>Shop all {{ c.title | escape }}{% render 'icon', name: 'arrow-r' %}</span></a>
+    </div></div>
+  {%- endfor -%}
 </header>
 
 {% schema %}
@@ -114,7 +163,7 @@
   "class": "section-header",
   "enabled_on": { "groups": ["header"] },
   "settings": [
-    { "type": "paragraph", "content": "The departments come from the main menu set in Theme settings > Store: each top-level link to a collection is a department, its sub-links the sub-categories. The logo is in Theme settings > Logo." }
+    { "type": "paragraph", "content": "The departments come from the main menu set in Theme settings > Store: each top-level link to a collection is a department, its sub-links the sub-categories. While that menu links to no collection, the departments are the store's collections. The logo is in Theme settings > Logo." }
   ]
 }
 {% endschema %}
