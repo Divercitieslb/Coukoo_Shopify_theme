@@ -9,6 +9,7 @@
     {%- assign tops = tree | strip | split: '|' -%}
     {%- for t in tops -%}
       {%- assign h = t | split: '>' | first -%}
+      {%- if collections[h].all_products_count == 0 -%}{%- continue -%}{%- endif -%}
       {%- capture ic -%}{% render 'icon-for', handle: h, fallback: 'grid' %}{%- endcapture -%}<a class="chip" href="{{ collections[h].url }}">{% render 'icon', name: ic %}{{ collections[h].title | escape }}</a>
     {%- endfor -%}
   </div>

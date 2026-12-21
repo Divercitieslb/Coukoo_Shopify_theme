@@ -66,8 +66,11 @@ both files from `shopify-collections.csv`.)
 By hand: Products > Collections > Create collection, one for each row of `shopify-collections.csv`: the title,
 "Automated", and the rule in the Rule column. **The handle must match the first column exactly** (Search engine listing > URL handle),
 for example `home-kitchen`: the menu, the home page and the theme's own department pictures find them by handle.
-`under-20` (price less than 20) feeds the home page's "Under $20" row. A collection's own image, if you add one,
-replaces the theme's picture for that department.
+`under-20` (price less than 20) feeds the home page's "Under $20" row. The eight departments and their
+sub-categories always show the theme's own pictures, whatever image the collection carries; to use another picture
+for a home page tile, choose it on that tile in Customize. A collection's own image shows only for collections outside
+the eight departments. A collection with no products is left out everywhere (menus, home page, chips) until it has
+some, so the store never shows an empty category.
 
 ## 6. Menus and pages
 

@@ -1,11 +1,10 @@
 {%- comment -%} Where the department's product stands in the theme's own scenes, as --fx/--fy (object-position). {%- endcomment -%}
 {%- liquid
-  assign own = image | default: collection.image
-  if own == blank and dept != collection.handle
-    assign own = collections[dept].image
-  endif
-  if own == blank
-    assign slot = 'dept-' | append: dept
+  assign slot = 'dept-' | append: dept
+  capture has
+    render 'art', slot: slot, mode: 'has'
+  endcapture
+  if image == blank and has == '1'
     render 'art', slot: slot, mode: 'focus'
   endif
 -%}

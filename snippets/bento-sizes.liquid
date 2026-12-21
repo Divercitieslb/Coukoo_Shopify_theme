@@ -1,0 +1,13 @@
+{%- comment -%} The sizes attribute for the k-th tile of the department bento (the first large, the fourth and the eighth wide). k. {%- endcomment -%}
+{%- liquid
+  case k
+    when 1
+      echo '(min-width:1024px) 50vw, 100vw'
+    when 4
+      echo '50vw'
+    when 8
+      echo '(min-width:1024px) 25vw, 100vw'
+    else
+      echo '(min-width:1024px) 25vw, 50vw'
+  endcase
+-%}

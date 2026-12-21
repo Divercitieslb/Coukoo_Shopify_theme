@@ -64,12 +64,13 @@
     {%- endfor -%}
     {%- for top in menu.links -%}
       {%- if c.handle == 'all' -%}
-        {%- if top.type == 'collection_link' -%}
+        {%- if top.type == 'collection_link' and top.object.all_products_count > 0 -%}
           {%- capture ic -%}{% render 'icon-for', handle: top.object.handle, fallback: 'grid' %}{%- endcapture -%}
           <a class="chip" href="{{ top.url }}">{% render 'icon', name: ic %}{{ top.title | escape }}</a>
         {%- endif -%}
       {%- elsif top.type == 'collection_link' and top.object.handle == dept -%}
         {%- for k in top.links -%}
+          {%- if k.type == 'collection_link' and k.object.all_products_count == 0 -%}{%- continue -%}{%- endif -%}
           {%- assign kh = k.object.handle | default: k.handle -%}
           {%- capture ic -%}{% render 'icon-for', handle: kh, fallback: 'tag' %}{%- endcapture -%}
           <a class="chip{% if kh == c.handle %} is-on{% endif %}" href="{{ k.url }}"{% if kh == c.handle %} aria-current="page"{% endif %}>{% render 'icon', name: ic %}{{ k.title | escape }}</a>

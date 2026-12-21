@@ -32,13 +32,14 @@
       {%- endfor -%}
       {%- if tops.size == 0 -%}
       {%- for top in menu.links -%}
+        {%- if top.type == 'collection_link' and top.object.all_products_count == 0 -%}{%- continue -%}{%- endif -%}
         {%- capture pic -%}{%- if top.type == 'collection_link' -%}{% render 'dept-media', collection: top.object, sizes: '48px', dept: top.object.handle %}{%- endif -%}{%- endcapture -%}
         {%- if top.links.size > 0 -%}
           <div class="acc-item">
             <button class="acc-btn" type="button" aria-expanded="false" aria-controls="m-{{ forloop.index }}">{{ pic }}{{ top.title | escape }}{% render 'icon', name: 'chev-d', class: 'ic chev' %}</button>
             <div class="acc-list" id="m-{{ forloop.index }}" hidden>
               <a class="all" href="{{ top.url }}">Shop all {{ top.title | escape }}</a>
-              {%- for child in top.links -%}<a href="{{ child.url }}">{{ child.title | escape }}</a>{%- endfor -%}
+              {%- for child in top.links -%}{%- unless child.type == 'collection_link' and child.object.all_products_count == 0 -%}<a href="{{ child.url }}">{{ child.title | escape }}</a>{%- endunless -%}{%- endfor -%}
             </div>
           </div>
         {%- else -%}

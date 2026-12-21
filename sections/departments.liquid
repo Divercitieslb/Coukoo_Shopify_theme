@@ -1,65 +1,50 @@
 {%- comment -%}
   "Shop by department" (the demo's bento): one picture tile per department, cropped around its product. With a mouse,
   hovering or focusing a tile crossfades its picture to the scene in use (0.5 s); phones keep the scene at rest.
-  Eight tiles fill the bento exactly (the first large, the fourth and the last wide). When none of the blocks'
-  collections exists, the tiles are the departments the store has (snippets/dept-tree).
+  Eight tiles fill the bento exactly (the first large, the fourth and the last wide). A collection with no products
+  gets no tile. When none of the blocks' collections has products, the tiles are the departments the store has
+  (snippets/dept-tree); with none at all, the section stays out of the page.
 {%- endcomment -%}
 {%- assign hid = 'depts-h-' | append: section.id -%}
-<section class="sec" id="depts" aria-labelledby="{{ hid }}"><div class="wrap">
-  <div class="sec-hd"><h2 id="{{ hid }}">{{ section.settings.title | escape }}</h2>
-    <a href="{{ routes.all_products_collection_url }}">All products{% render 'icon', name: 'arrow-r' %}</a></div>
-  <div class="bento">
-    {%- assign k = 0 -%}
-    {%- for block in section.blocks -%}
-      {%- assign c = block.settings.collection -%}
-      {%- if c != blank -%}
+{%- assign k = 0 -%}
+{%- capture tiles -%}
+  {%- for block in section.blocks -%}
+    {%- assign c = block.settings.collection -%}
+    {%- if c != blank and c.all_products_count > 0 -%}
+      {%- assign k = k | plus: 1 -%}
+      {%- capture sizes -%}{% render 'bento-sizes', k: k %}{%- endcapture -%}
+      <a class="dtile" data-tile href="{{ c.url }}"{% render 'dept-focus', collection: c, dept: c.handle, image: block.settings.image %} {{ block.shopify_attributes }}>
+        {%- render 'dept-media', collection: c, sizes: sizes, dept: c.handle, image: block.settings.image -%}
+        {%- render 'dept-use', collection: c, sizes: sizes, dept: c.handle, image: block.settings.image -%}
+        <div class="dtile-t"><h3>{{ block.settings.title | default: c.title | escape }}</h3><span>{{ c.all_products_count }} product{% if c.all_products_count != 1 %}s{% endif %}</span></div>
+        <span class="dtile-go" aria-hidden="true">{% render 'icon', name: 'arrow-r' %}</span></a>
+    {%- endif -%}
+  {%- endfor -%}
+  {%- if k == 0 -%}
+    {%- capture tree -%}{% render 'dept-tree', always: true %}{%- endcapture -%}
+    {%- assign tops = tree | strip | split: '|' -%}
+    {%- for t in tops -%}
+      {%- assign h = t | split: '>' | first -%}
+      {%- assign c = collections[h] -%}
+      {%- if k < 8 and c.all_products_count > 0 -%}
         {%- assign k = k | plus: 1 -%}
-        {%- liquid
-          case k
-            when 1
-              assign sizes = '(min-width:1024px) 50vw, 100vw'
-            when 4
-              assign sizes = '50vw'
-            when 8
-              assign sizes = '(min-width:1024px) 25vw, 100vw'
-            else
-              assign sizes = '(min-width:1024px) 25vw, 50vw'
-          endcase
-        -%}
-        <a class="dtile" data-tile href="{{ c.url }}"{% render 'dept-focus', collection: c, dept: c.handle, image: block.settings.image %} {{ block.shopify_attributes }}>
-          {%- render 'dept-media', collection: c, sizes: sizes, dept: c.handle, image: block.settings.image -%}
-          {%- render 'dept-use', collection: c, sizes: sizes, dept: c.handle, image: block.settings.image -%}
-          <div class="dtile-t"><h3>{{ block.settings.title | default: c.title | escape }}</h3><span>{{ c.all_products_count }} product{% if c.all_products_count != 1 %}s{% endif %}</span></div>
-          <span class="dtile-go" aria-hidden="true">{% render 'icon', name: 'arrow-r' %}</span></a>
-      {%- endif -%}
-    {%- endfor -%}
-    {%- if k == 0 -%}
-      {%- capture tree -%}{% render 'dept-tree', always: true %}{%- endcapture -%}
-      {%- assign tops = tree | strip | split: '|' -%}
-      {%- for t in tops limit: 8 -%}
-        {%- assign h = t | split: '>' | first -%}
-        {%- assign c = collections[h] -%}
-        {%- liquid
-          case forloop.index
-            when 1
-              assign sizes = '(min-width:1024px) 50vw, 100vw'
-            when 4
-              assign sizes = '50vw'
-            when 8
-              assign sizes = '(min-width:1024px) 25vw, 100vw'
-            else
-              assign sizes = '(min-width:1024px) 25vw, 50vw'
-          endcase
-        -%}
+        {%- capture sizes -%}{% render 'bento-sizes', k: k %}{%- endcapture -%}
         <a class="dtile" data-tile href="{{ c.url }}"{% render 'dept-focus', collection: c, dept: h %}>
           {%- render 'dept-media', collection: c, sizes: sizes, dept: h -%}
           {%- render 'dept-use', collection: c, sizes: sizes, dept: h -%}
           <div class="dtile-t"><h3>{{ c.title | escape }}</h3><span>{{ c.all_products_count }} product{% if c.all_products_count != 1 %}s{% endif %}</span></div>
           <span class="dtile-go" aria-hidden="true">{% render 'icon', name: 'arrow-r' %}</span></a>
-      {%- endfor -%}
-    {%- endif -%}
-  </div>
+      {%- endif -%}
+    {%- endfor -%}
+  {%- endif -%}
+{%- endcapture -%}
+{%- if k > 0 -%}
+<section class="sec" id="depts" aria-labelledby="{{ hid }}"><div class="wrap">
+  <div class="sec-hd"><h2 id="{{ hid }}">{{ section.settings.title | escape }}</h2>
+    <a href="{{ routes.all_products_collection_url }}">All products{% render 'icon', name: 'arrow-r' %}</a></div>
+  <div class="bento">{{ tiles }}</div>
 </div></section>
+{%- endif -%}
 
 {% schema %}
 {

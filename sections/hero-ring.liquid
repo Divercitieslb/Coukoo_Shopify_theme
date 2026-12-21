@@ -9,7 +9,7 @@
 {%- liquid
   assign n = 0
   for block in section.blocks
-    if block.type == 'department' and block.settings.collection != blank
+    if block.type == 'department' and block.settings.collection != blank and block.settings.collection.all_products_count > 0
       if block.settings.image != blank
         assign n = n | plus: 1
       else
@@ -39,7 +39,7 @@
       capture has
         render 'art', slot: slot, mode: 'has'
       endcapture
-      if has == '1'
+      if has == '1' and collections[h].all_products_count > 0
         assign hs = hs | append: h | append: ','
       endif
     endfor
@@ -74,7 +74,7 @@
       <nav class="ho-ring" aria-label="Departments"><ul>
         {%- assign i = 0 -%}
         {%- for block in section.blocks -%}
-          {%- if block.type == 'department' and block.settings.collection != blank and i < n -%}
+          {%- if block.type == 'department' and block.settings.collection != blank and block.settings.collection.all_products_count > 0 and i < n -%}
             {%- assign c = block.settings.collection -%}
             {%- assign slot = 'hero-o-' | append: c.handle -%}
             {%- capture pic -%}

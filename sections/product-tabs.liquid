@@ -1,49 +1,65 @@
 {%- comment -%}
-  "Our picks": a tab per collection, four products in each, those with a photo first. When none of the blocks'
-  collections exists, a tab per department (up to 5; snippets/dept-tree).
+  "Our picks": a tab per collection, four products in each, those with a photo first. A collection with no products
+  gets no tab. When none of the blocks' collections has products, a tab per department that has (up to 5;
+  snippets/dept-tree); with none at all, the section stays out of the page.
 {%- endcomment -%}
 {%- assign hid = 'picks-h-' | append: section.id -%}
-<section class="sec" aria-labelledby="{{ hid }}"><div class="wrap">
-  <div class="sec-hd"><div><h2 id="{{ hid }}">{{ section.settings.title | escape }}</h2>
-    {%- if section.settings.sub != blank -%}<p class="sec-sub">{{ section.settings.sub | escape }}</p>{%- endif -%}</div></div>
-  {%- assign tabs = section.blocks | where: 'type', 'tab' -%}
-  {%- assign live = 0 -%}
-  {%- for block in tabs -%}{%- if block.settings.collection != blank -%}{%- assign live = live | plus: 1 -%}{%- endif -%}{%- endfor -%}
-  {%- assign tops = '' | split: ',' -%}
-  {%- if live == 0 -%}
-    {%- capture tree -%}{% render 'dept-tree', always: true %}{%- endcapture -%}
-    {%- assign tops = tree | strip | split: '|' -%}
-  {%- endif -%}
-  <div class="tabs" role="tablist" aria-label="{{ section.settings.title | escape }}">
-    {%- assign i = 0 -%}
-    {%- for block in tabs -%}
-      {%- if block.settings.collection != blank -%}
-        <button type="button" role="tab" id="tb-{{ block.id }}" aria-selected="{% if i == 0 %}true{% else %}false{% endif %}" aria-controls="tp-{{ block.id }}" tabindex="{% if i == 0 %}0{% else %}-1{% endif %}" {{ block.shopify_attributes }}>{{ block.settings.label | default: block.settings.collection.title | escape }}</button>
-        {%- assign i = i | plus: 1 -%}
-      {%- endif -%}
-    {%- endfor -%}
-    {%- for t in tops limit: 5 -%}
-      {%- assign h = t | split: '>' | first -%}
-      <button type="button" role="tab" id="tb-{{ section.id }}-{{ h }}" aria-selected="{% if forloop.first %}true{% else %}false{% endif %}" aria-controls="tp-{{ section.id }}-{{ h }}" tabindex="{% if forloop.first %}0{% else %}-1{% endif %}">{{ collections[h].title | escape }}</button>
-    {%- endfor -%}
-  </div>
-  {%- assign i = 0 -%}
+{%- assign tabs = section.blocks | where: 'type', 'tab' -%}
+{%- assign i = 0 -%}
+{%- capture buttons -%}
   {%- for block in tabs -%}
     {%- assign c = block.settings.collection -%}
-    {%- if c != blank -%}
-      <div class="tabpanel" role="tabpanel" id="tp-{{ block.id }}" aria-labelledby="tb-{{ block.id }}"{% if i > 0 %} hidden{% endif %}>
-        {% render 'picks-grid', collection: c %}
-      </div>
+    {%- if c != blank and c.products_count > 0 -%}
+      <button type="button" role="tab" id="tb-{{ block.id }}" aria-selected="{% if i == 0 %}true{% else %}false{% endif %}" aria-controls="tp-{{ block.id }}" tabindex="{% if i == 0 %}0{% else %}-1{% endif %}" {{ block.shopify_attributes }}>{{ block.settings.label | default: c.title | escape }}</button>
       {%- assign i = i | plus: 1 -%}
     {%- endif -%}
   {%- endfor -%}
-  {%- for t in tops limit: 5 -%}
-    {%- assign h = t | split: '>' | first -%}
-    <div class="tabpanel" role="tabpanel" id="tp-{{ section.id }}-{{ h }}" aria-labelledby="tb-{{ section.id }}-{{ h }}"{% unless forloop.first %} hidden{% endunless %}>
-      {% render 'picks-grid', collection: collections[h] %}
-    </div>
+{%- endcapture -%}
+{%- capture panels -%}
+  {%- assign j = 0 -%}
+  {%- for block in tabs -%}
+    {%- assign c = block.settings.collection -%}
+    {%- if c != blank and c.products_count > 0 -%}
+      <div class="tabpanel" role="tabpanel" id="tp-{{ block.id }}" aria-labelledby="tb-{{ block.id }}"{% if j > 0 %} hidden{% endif %}>
+        {% render 'picks-grid', collection: c %}
+      </div>
+      {%- assign j = j | plus: 1 -%}
+    {%- endif -%}
   {%- endfor -%}
+{%- endcapture -%}
+{%- if i == 0 -%}
+  {%- capture tree -%}{% render 'dept-tree', always: true %}{%- endcapture -%}
+  {%- assign tops = tree | strip | split: '|' -%}
+  {%- assign hs = '' -%}
+  {%- for t in tops -%}
+    {%- assign h = t | split: '>' | first -%}
+    {%- if i < 5 and collections[h].products_count > 0 -%}
+      {%- assign hs = hs | append: h | append: ',' -%}
+      {%- assign i = i | plus: 1 -%}
+    {%- endif -%}
+  {%- endfor -%}
+  {%- assign hs = hs | split: ',' -%}
+  {%- capture buttons -%}
+    {%- for h in hs -%}
+      <button type="button" role="tab" id="tb-{{ section.id }}-{{ h }}" aria-selected="{% if forloop.first %}true{% else %}false{% endif %}" aria-controls="tp-{{ section.id }}-{{ h }}" tabindex="{% if forloop.first %}0{% else %}-1{% endif %}">{{ collections[h].title | escape }}</button>
+    {%- endfor -%}
+  {%- endcapture -%}
+  {%- capture panels -%}
+    {%- for h in hs -%}
+      <div class="tabpanel" role="tabpanel" id="tp-{{ section.id }}-{{ h }}" aria-labelledby="tb-{{ section.id }}-{{ h }}"{% unless forloop.first %} hidden{% endunless %}>
+        {% render 'picks-grid', collection: collections[h] %}
+      </div>
+    {%- endfor -%}
+  {%- endcapture -%}
+{%- endif -%}
+{%- if i > 0 -%}
+<section class="sec" aria-labelledby="{{ hid }}"><div class="wrap">
+  <div class="sec-hd"><div><h2 id="{{ hid }}">{{ section.settings.title | escape }}</h2>
+    {%- if section.settings.sub != blank -%}<p class="sec-sub">{{ section.settings.sub | escape }}</p>{%- endif -%}</div></div>
+  <div class="tabs" role="tablist" aria-label="{{ section.settings.title | escape }}">{{ buttons }}</div>
+  {{ panels }}
 </div></section>
+{%- endif -%}
 
 {% schema %}
 {

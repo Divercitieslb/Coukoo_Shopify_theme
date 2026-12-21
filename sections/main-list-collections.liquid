@@ -8,7 +8,7 @@
   <div class="dept-grid">
     {%- assign shown = 0 -%}
     {%- for top in linklists[settings.main_menu].links -%}
-      {%- if top.type == 'collection_link' -%}
+      {%- if top.type == 'collection_link' and top.object.all_products_count > 0 -%}
         {%- assign shown = shown | plus: 1 -%}
         {%- assign c = top.object -%}
         <a class="dtile" href="{{ c.url }}"{% render 'dept-focus', collection: c, dept: c.handle %}>{% render 'dept-media', collection: c, sizes: '(min-width:1024px) 25vw, 50vw', dept: c.handle %}
@@ -30,6 +30,7 @@
     {%- endif -%}
     {%- if shown == 0 -%}
       {%- for c in collections -%}
+        {%- if c.all_products_count == 0 -%}{%- continue -%}{%- endif -%}
         <a class="dtile" href="{{ c.url }}">{% render 'dept-media', collection: c, sizes: '(min-width:1024px) 25vw, 50vw', dept: c.handle %}
           <div class="dtile-t"><h3>{{ c.title | escape }}</h3><span>{{ c.all_products_count }} product{% if c.all_products_count != 1 %}s{% endif %}</span></div>
           <span class="dtile-go" aria-hidden="true">{% render 'icon', name: 'arrow-r' %}</span></a>

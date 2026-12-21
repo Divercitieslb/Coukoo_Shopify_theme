@@ -1,12 +1,22 @@
 {%- comment -%}
   The department's scene in use, as an empty layer over its scene at rest: theme.js loads the picture only where it
   will be seen and fades it in (the store's one move for its departments). Only with the theme's own scenes, which
-  line up with each other; a collection with its own image has no scene in use. collection, dept, sizes.
+  line up with each other; a picture chosen in the editor, or a collection's own image where the theme has no scene,
+  has no scene in use. collection, dept, sizes, image.
 {%- endcomment -%}
 {%- liquid
-  assign own = image | default: collection.image
-  if own == blank and dept != collection.handle
-    assign own = collections[dept].image
+  assign own = image
+  if own == blank
+    assign base = 'dept-' | append: dept
+    capture has
+      render 'art', slot: base, mode: 'has'
+    endcapture
+    if has != '1'
+      assign own = collection.image
+      if own == blank and dept != collection.handle
+        assign own = collections[dept].image
+      endif
+    endif
   endif
   if own == blank
     assign slot = 'dept-' | append: dept | append: '-use'

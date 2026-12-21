@@ -77,7 +77,9 @@
         {%- else -%}
           {%- for top in menu.links -%}
             {%- if top.type == 'collection_link' -%}
-              <li><a href="{{ top.url }}" data-mega="{{ top.object.handle }}" aria-expanded="false" aria-controls="mega-{{ top.object.handle }}"{% if cur == top.object.handle %} aria-current="page"{% endif %}>{{ top.title | escape }}</a></li>
+              {%- if top.object.all_products_count > 0 -%}
+                <li><a href="{{ top.url }}" data-mega="{{ top.object.handle }}" aria-expanded="false" aria-controls="mega-{{ top.object.handle }}"{% if cur == top.object.handle %} aria-current="page"{% endif %}>{{ top.title | escape }}</a></li>
+              {%- endif -%}
             {%- else -%}
               <li><a href="{{ top.url }}"{% if top.active %} aria-current="page"{% endif %}>{{ top.title | escape }}</a></li>
             {%- endif -%}
@@ -101,32 +103,35 @@
       </div>
     {%- endfor -%}
     {%- for top in menu.links -%}
-      {%- if top.type == 'collection_link' -%}
+      {%- if top.type == 'collection_link' and top.object.all_products_count > 0 -%}
         <div class="mega-col">
           <a href="{{ top.url }}" tabindex="-1" aria-hidden="true">{% render 'dept-media', collection: top.object, sizes: '320px', dept: top.object.handle %}</a>
           <h3><a href="{{ top.url }}">{{ top.title | escape }}</a></h3>
-          {%- for child in top.links -%}<a class="s" href="{{ child.url }}">{{ child.title | escape }}</a>{%- endfor -%}
+          {%- for child in top.links -%}{%- unless child.type == 'collection_link' and child.object.all_products_count == 0 -%}<a class="s" href="{{ child.url }}">{{ child.title | escape }}</a>{%- endunless -%}{%- endfor -%}
         </div>
       {%- endif -%}
     {%- endfor -%}
   </div></div>
   {%- for top in menu.links -%}
-    {%- if top.type == 'collection_link' -%}
+    {%- if top.type == 'collection_link' and top.object.all_products_count > 0 -%}
       {%- assign c = top.object -%}
       <div class="mega" id="mega-{{ c.handle }}"><div class="wrap mega-in">
         <div class="mega-intro"><h3>{{ top.title | escape }}</h3>
           {%- if c.description != blank -%}<p>{{ c.description | strip_html | truncate: 140 }}</p>{%- endif -%}
           <div class="mega-subs">
             {%- for child in top.links -%}
+              {%- if child.type == 'collection_link' and child.object.all_products_count == 0 -%}{%- continue -%}{%- endif -%}
               <a class="mega-sub" href="{{ child.url }}">{{ child.title | escape }}{%- if child.type == 'collection_link' and child.object.description != blank -%}<small>{{ child.object.description | strip_html | truncate: 70 }}</small>{%- endif -%}</a>
             {%- endfor -%}
           </div>
         </div>
+        {%- if c.products_count > 0 -%}
         <div class="mega-picks"><h4>A few picks</h4>
           {%- for p in c.products limit: 3 -%}
             <a class="mega-pick" href="{{ p.url }}">{% render 'product-media', product: p, sizes: '200px' %}{{ p.title | escape }}<small>{% if p.price_varies %}From {% endif %}{{ p.price_min | money }}</small></a>
           {%- endfor -%}
         </div>
+        {%- endif -%}
         <a class="mega-feature" href="{{ top.url }}">{% render 'dept-media', collection: c, sizes: '460px', dept: c.handle %}<span>Shop all {{ top.title | escape }}{% render 'icon', name: 'arrow-r' %}</span></a>
       </div></div>
     {%- endif -%}
@@ -147,11 +152,13 @@
           {%- endif -%}
         </div>
       </div>
+      {%- if c.products_count > 0 -%}
       <div class="mega-picks"><h4>A few picks</h4>
         {%- for p in c.products limit: 3 -%}
           <a class="mega-pick" href="{{ p.url }}">{% render 'product-media', product: p, sizes: '200px' %}{{ p.title | escape }}<small>{% if p.price_varies %}From {% endif %}{{ p.price_min | money }}</small></a>
         {%- endfor -%}
       </div>
+      {%- endif -%}
       <a class="mega-feature" href="{{ c.url }}">{% render 'dept-media', collection: c, sizes: '460px', dept: c.handle %}<span>Shop all {{ c.title | escape }}{% render 'icon', name: 'arrow-r' %}</span></a>
     </div></div>
   {%- endfor -%}
