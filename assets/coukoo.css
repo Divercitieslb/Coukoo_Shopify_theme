@@ -1,9 +1,8 @@
 /* COUKOO LB demo store. Phone first: 390 px is the design width; tablet from 640 and 768, the desktop header from 1024
    and 1280 up. The logo's own world sets the look: its ring of light on COUKOO blue. Build 13 took the last of the black
    out: the home hero is a stage of bright royal blue (#1E56D8 at the ring, #071F6E at the edges) with the logo's loop of
-   light glowing on it; the department pictures, which were made on a deep blue studio with near-black corners, sit on
-   the stage navy (#0A2470), which lifts those corners (a lighten blend: nothing brighter than the navy changes, so the
-   products keep their colours); words never sit on a picture, and nothing tints one (build 14). The header is white, the
+   light glowing on it. The department pictures, made on a deep blue studio, show in their own colours: words never sit
+   on a picture (build 14), and nothing tints one, the navy blend of builds 13 and 14 included (build 15). The header is white, the
    departments ride a bar of COUKOO's navy (#011B67), and the footer is the same navy. The cyan-azure (#009AD4) is the
    one action colour, with navy ink text on it (5.6:1); porcelain grey (#ECEFF3) behind every product photo. One family,
    Saira, used at several widths.
@@ -154,11 +153,9 @@ main.fill{min-height:100vh;min-height:100svh}
 .pm-stand::after{content:"";position:absolute;width:108%;aspect-ratio:1;left:-4%;top:-58%;border-radius:50%;border-top:2px solid rgba(0,154,212,.45);
   border-left:1px solid transparent;border-right:1px solid transparent;transform:rotate(var(--rot,-14deg));z-index:-1}
 .pm-stand .ic{width:36%;height:36%;stroke-width:.9}
-/* a department picture sits on the stage navy; the lighten blend lifts only what is darker than the navy (the studio's
-   near-black corners), so the products keep their colours. Each layer is its own group, so the scene in use crossfades
-   over the scene at rest without the two blending into each other. */
+/* a department picture shows in its own colours, with no blend over it (builds 13 and 14 lightened it with the stage
+   navy, which tinted 78-91% of each picture blue). The navy is only the colour behind it while it loads. */
 .dm{background:var(--stage)}
-.dm img{mix-blend-mode:lighten}
 .dm-use{display:none}
 .js-motion .dm-use{display:block;position:absolute;inset:0;opacity:0;transition:opacity .5s var(--ease)}
 .is-use>.dm-use,.is-use .dm-use{opacity:1}
