@@ -6,7 +6,7 @@
       "type": "footer",
       "blocks": {
         "shop": { "type": "menu", "settings": { "heading": "Shop", "menu": "main-menu" } },
-        "help": { "type": "menu", "settings": { "heading": "Help", "menu": "help" } },
+        "help": { "type": "menu", "settings": { "heading": "Help" } },
         "about": { "type": "menu", "settings": { "heading": "COUKOO LB", "menu": "footer" } }
       },
       "block_order": ["shop", "help", "about"],

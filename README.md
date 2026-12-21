@@ -78,7 +78,9 @@ replaces the theme's picture for that department.
 
 - **Main menu** (`main-menu`): the 8 departments, each a link to its collection, with its sub-categories nested
   under it (drag them in). This menu is the header, the mega menus, the phone menu and the sub-category chips.
-- **Help** (`help`, new): Contact us, Questions and answers, the shipping policy, the refund policy.
+- **Help** (`help`, new): Contact us, Questions and answers, the shipping policy, the refund policy. Then, in
+  Customize, open the footer's "Help" block and choose this menu (a new store has no Help menu, so the theme
+  doesn't name one; until it's chosen, that column stays hidden).
 - **Footer** (`footer`): About COUKOO LB, Saved items, Search.
 
 ## 7. The theme's settings
