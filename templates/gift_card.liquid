@@ -1,0 +1,29 @@
+{%- layout none -%}
+<!doctype html>
+<html lang="{{ request.locale.iso_code }}">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+  <title>Your gift card, {{ shop.name | escape }}</title>
+  {{ 'coukoo.css' | asset_url | stylesheet_tag }}
+  {{ 'theme.css' | asset_url | stylesheet_tag }}
+  {{ content_for_header }}
+</head>
+<body class="gc-body">
+  <main class="gc">
+    {%- render 'logo-full' -%}
+    <h1>Your gift card</h1>
+    {%- if gift_card.expired or gift_card.enabled == false -%}
+      <p class="notice notice-err">This gift card {% if gift_card.expired %}expired on {{ gift_card.expires_on | date: '%d %B %Y' }}{% else %}is no longer active{% endif %}.</p>
+    {%- endif -%}
+    <p class="gc-amount">{{ gift_card.balance | money }}{% if gift_card.balance != gift_card.initial_value %} <small>left of {{ gift_card.initial_value | money }}</small>{% endif %}</p>
+    <p class="fine">Use this code at checkout:</p>
+    <p class="gc-code"><input type="text" value="{{ gift_card.code | format_code }}" readonly aria-label="Gift card code" onclick="this.select()"></p>
+    {%- if gift_card.expires_on -%}<p class="fine">Use it by {{ gift_card.expires_on | date: '%d %B %Y' }}.</p>{%- endif -%}
+    <p style="margin-top:20px;display:flex;gap:10px;flex-wrap:wrap;justify-content:center">
+      <a class="btn btn-buy" href="{{ shop.url }}">Start shopping</a>
+      <button class="btn btn-line" type="button" onclick="window.print()">Print</button>
+      {%- if gift_card.pass_url -%}<a class="btn btn-line" href="{{ gift_card.pass_url }}">Add to Apple Wallet</a>{%- endif -%}
+    </p>
+  </main>
+</body>
+</html>

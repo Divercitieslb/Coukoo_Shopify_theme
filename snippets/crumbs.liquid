@@ -1,0 +1,19 @@
+{%- comment -%}
+  Breadcrumbs under the header, with their structured data: Home, then up to two linked steps (t1/u1, t2/u2), then
+  the page itself (current).
+{%- endcomment -%}
+<nav aria-label="Breadcrumb"><ol class="crumbs">
+  <li><a href="{{ routes.root_url }}">Home</a></li>
+  {%- if t1 != blank -%}<li aria-hidden="true">{% render 'icon', name: 'chev-r' %}</li><li><a href="{{ u1 }}">{{ t1 | escape }}</a></li>{%- endif -%}
+  {%- if t2 != blank -%}<li aria-hidden="true">{% render 'icon', name: 'chev-r' %}</li><li><a href="{{ u2 }}">{{ t2 | escape }}</a></li>{%- endif -%}
+  <li aria-hidden="true">{% render 'icon', name: 'chev-r' %}</li><li><span aria-current="page">{{ current | escape }}</span></li>
+</ol></nav>
+<script type="application/ld+json">
+  {"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[
+    {"@type":"ListItem","position":1,"name":"Home","item":{{ request.origin | append: routes.root_url | json }}}
+    {%- assign n = 1 -%}
+    {%- if t1 != blank -%}{%- assign n = n | plus: 1 -%},{"@type":"ListItem","position":{{ n }},"name":{{ t1 | json }},"item":{{ request.origin | append: u1 | json }}}{%- endif -%}
+    {%- if t2 != blank -%}{%- assign n = n | plus: 1 -%},{"@type":"ListItem","position":{{ n }},"name":{{ t2 | json }},"item":{{ request.origin | append: u2 | json }}}{%- endif -%}
+    {%- assign n = n | plus: 1 -%},{"@type":"ListItem","position":{{ n }},"name":{{ current | json }}}
+  ]}
+</script>

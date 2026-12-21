@@ -1,0 +1,70 @@
+{%- comment -%}
+  Under a product: "Pairs well with" (Shopify's complementary products, set in the Search & Discovery app; a total and
+  one button add them all) or "More in ..." (related products). The heading and "This item" are drawn with the page;
+  theme.js fetches the recommended products from Shopify into [data-recs-body] and shows the section only when there
+  are some.
+{%- endcomment -%}
+{%- liquid
+  assign intent = section.settings.intent
+  assign hid = 'rec-h-' | append: section.id
+  assign leaf = product.collections.first
+  for c in product.collections
+    capture role
+      render 'menu-role', handle: c.handle
+    endcapture
+    if role contains 'child:'
+      assign leaf = c
+      break
+    endif
+  endfor
+  if leaf != blank
+    assign title = section.settings.title_more | replace: '[category]', leaf.title
+  else
+    assign title = section.settings.title_more | replace: ' in [category]', '' | replace: '[category]', ''
+  endif
+  assign tv = product.selected_or_first_available_variant
+-%}
+<section class="sec{% if intent == 'related' %} row-wrap{% endif %}" aria-labelledby="{{ hid }}" data-recs data-url="{{ routes.product_recommendations_url }}?section_id={{ section.id }}&product_id={{ product.id }}&limit={{ section.settings.limit }}&intent={{ intent }}" hidden>
+  <div class="wrap">
+    {%- if intent == 'complementary' -%}
+      <div class="sec-hd"><h2 id="{{ hid }}">{{ section.settings.title_pairs | escape }}</h2></div>
+      <div class="fbt" id="fbt"><div class="fbt-items">
+        <label class="fbt-item"><input type="checkbox" checked data-v="{{ tv.id }}" data-p="{{ tv.price }}" aria-label="Include {{ product.title | escape }}">{% render 'product-media', product: product, sizes: '64px' %}
+          <span class="fbt-t">This item: {{ product.title | escape }}<small>{{ tv.price | money }}</small></span></label>
+        <div data-recs-body style="display:contents">
+          {%- if recommendations.performed? -%}
+            {%- for x in recommendations.products limit: 2 -%}
+              {%- assign xv = x.selected_or_first_available_variant -%}
+              {%- if x.available -%}
+                <label class="fbt-item"><input type="checkbox" checked data-v="{{ xv.id }}" data-p="{{ xv.price }}" aria-label="Include {{ x.title | escape }}">{% render 'product-media', product: x, sizes: '64px' %}
+                  <span class="fbt-t"><a href="{{ x.url }}">{{ x.title | escape }}</a>{% unless x.has_only_default_variant %} ({{ xv.title | escape }}){% endunless %}<small>{{ xv.price | money }}</small></span></label>
+              {%- endif -%}
+            {%- endfor -%}
+          {%- endif -%}
+        </div>
+      </div><div class="fbt-total"><span>Together: <b id="fbt-total"></b></span>
+        <button class="btn btn-dark" type="button" id="fbt-add">Add to cart</button></div></div>
+    {%- else -%}
+      <div class="sec-hd"><div><h2 id="{{ hid }}">{{ title | escape }}</h2></div>
+        <div style="display:flex;align-items:center;gap:12px">{%- if leaf != blank -%}<a href="{{ leaf.url }}">See all{% render 'icon', name: 'chev-r' %}</a>{%- endif -%}
+          <div class="row-nav"><button type="button" data-prev aria-label="Scroll back">{% render 'icon', name: 'chev-l' %}</button><button type="button" data-next aria-label="Scroll forward">{% render 'icon', name: 'chev-r' %}</button></div></div></div>
+      <div class="row" data-recs-body>
+        {%- if recommendations.performed? -%}{%- for x in recommendations.products -%}{% render 'product-card', product: x %}{%- endfor -%}{%- endif -%}
+      </div>
+    {%- endif -%}
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Recommendations",
+  "settings": [
+    { "type": "select", "id": "intent", "label": "Show", "default": "related", "options": [
+      { "value": "related", "label": "Related products" }, { "value": "complementary", "label": "Pairs well with (complementary)" } ] },
+    { "type": "text", "id": "title_more", "label": "Heading (related)", "default": "More in [category]" },
+    { "type": "text", "id": "title_pairs", "label": "Heading (complementary)", "default": "Pairs well with" },
+    { "type": "range", "id": "limit", "label": "Products", "min": 2, "max": 10, "step": 1, "default": 10 }
+  ],
+  "presets": [{ "name": "Recommendations" }]
+}
+{% endschema %}

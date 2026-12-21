@@ -1,0 +1,95 @@
+{%- comment -%}
+  A collection (the demo's page_collection): breadcrumbs; the department's banner (the picture on the right from
+  768 px, above on phones, nothing tinting it, the words on COUKOO's blue); the department's sub-categories as chips;
+  Filter and Sort (Shopify's storefront filters); 24 products a page.
+{%- endcomment -%}
+{%- liquid
+  assign c = collection
+  capture role
+    render 'menu-role', handle: c.handle
+  endcapture
+  assign dept = c.handle
+  if role contains 'child:'
+    assign dept = role | remove: 'child:'
+  endif
+  assign menu = linklists[settings.main_menu]
+  assign sizes = '(min-width:1400px) 750px, (min-width:768px) calc(57vw - 32px), calc(100vw - 32px)'
+  assign fid = 'facets-' | append: section.id
+  assign sort_by = c.sort_by | default: c.default_sort_by
+  assign clear_url = c.url | append: '?sort_by=' | append: sort_by
+-%}
+{%- paginate c.products by section.settings.per_page -%}
+<div class="wrap">
+  {%- if c.handle == 'all' -%}
+    {% render 'crumbs', current: c.title %}
+  {%- elsif role contains 'child:' -%}
+    {% render 'crumbs', t1: collections[dept].title, u1: collections[dept].url, current: c.title %}
+  {%- else -%}
+    {% render 'crumbs', current: c.title %}
+  {%- endif -%}
+  <section class="coll-hero on-dark" aria-labelledby="coll-h"{% unless c.handle == 'all' %}{% render 'dept-focus', collection: c, dept: dept %}{% endunless %}>
+    <div class="ch-media">
+      {%- if c.handle == 'all' and c.image == blank -%}
+        <div class="dm dm-stand" aria-hidden="true">{% render 'icon', name: 'grid' %}</div>
+      {%- else -%}
+        {%- render 'dept-media', collection: c, sizes: sizes, eager: true, dept: dept -%}
+        {%- render 'dept-use', collection: c, sizes: sizes, dept: dept -%}
+      {%- endif -%}
+    </div>
+    <div class="ch-in"><h1 id="coll-h">{{ c.title | escape }}</h1>
+      <p>{% if c.description != blank %}{{ c.description | strip_html | escape }} {% endif %}<span data-swap="n">{{ c.products_count }} product{% if c.products_count != 1 %}s{% endif %}</span>.</p>
+      <div class="ch-cta"><a class="btn btn-buy" href="#products">See the products</a>{% render 'ask-line', cls: 'hero-help' %}</div>
+    </div>
+  </section>
+</div>
+<div class="wrap" id="products" data-listing="{{ section.id }}">
+  {%- capture chips -%}
+    {%- for top in menu.links -%}
+      {%- if c.handle == 'all' -%}
+        {%- if top.type == 'collection_link' -%}
+          {%- capture ic -%}{% render 'icon-for', handle: top.object.handle, fallback: 'grid' %}{%- endcapture -%}
+          <a class="chip" href="{{ top.url }}">{% render 'icon', name: ic %}{{ top.title | escape }}</a>
+        {%- endif -%}
+      {%- elsif top.type == 'collection_link' and top.object.handle == dept -%}
+        {%- for k in top.links -%}
+          {%- assign kh = k.object.handle | default: k.handle -%}
+          {%- capture ic -%}{% render 'icon-for', handle: kh, fallback: 'tag' %}{%- endcapture -%}
+          <a class="chip{% if kh == c.handle %} is-on{% endif %}" href="{{ k.url }}"{% if kh == c.handle %} aria-current="page"{% endif %}>{% render 'icon', name: ic %}{{ k.title | escape }}</a>
+        {%- endfor -%}
+      {%- endif -%}
+    {%- endfor -%}
+  {%- endcapture -%}
+  {%- if chips != blank -%}<div class="subcats" aria-label="Narrow it down">{{ chips }}</div>{%- endif -%}
+  {% render 'facets', part: 'bar', filters: c.filters, sort_options: c.sort_options, sort_by: sort_by, count: c.products_count, fid: fid %}
+  <div class="layout">
+    {% render 'facets', part: 'drawers', filters: c.filters, sort_options: c.sort_options, sort_by: sort_by, count: c.products_count, fid: fid %}
+    <div>
+      {% render 'facets', part: 'active', filters: c.filters, sort_options: c.sort_options, sort_by: sort_by, clear_url: clear_url, fid: fid %}
+      <h2 class="vh">Products</h2>
+      <div class="grid" id="grid" data-swap="grid">
+        {%- for p in c.products -%}
+          {% render 'product-card', product: p %}
+        {%- else -%}
+          <div class="empty" style="grid-column:1/-1"><svg class="bot" viewBox="0 0 64 64" aria-hidden="true"><use href="#bot-mini"/></svg>
+            <h3>{% if c.products_count == 0 and c.all_products_count > 0 %}Nothing matches these filters{% else %}Products coming soon{% endif %}</h3>
+            {%- if c.all_products_count > 0 -%}<p>Try fewer filters.</p><a class="btn btn-dark" href="{{ clear_url }}">Clear the filters</a>{%- else -%}<a class="btn btn-dark" href="{{ routes.all_products_collection_url }}">Browse all products</a>{%- endif -%}</div>
+        {%- endfor -%}
+      </div>
+      {% render 'pager', paginate: paginate %}
+    </div>
+  </div>
+</div>
+{%- endpaginate -%}
+<script type="application/ld+json">
+  {"@context":"https://schema.org","@type":"CollectionPage","name":{{ c.title | json }},"url":{{ request.origin | append: c.url | json }}}
+</script>
+
+{% schema %}
+{
+  "name": "Collection",
+  "settings": [
+    { "type": "range", "id": "per_page", "label": "Products per page", "min": 12, "max": 48, "step": 4, "default": 24 },
+    { "type": "paragraph", "content": "The banner shows the collection's image (Products > Collections), or for a sub-category its department's. Filters come from the Search & Discovery app." }
+  ]
+}
+{% endschema %}

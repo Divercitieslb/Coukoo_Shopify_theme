@@ -1,0 +1,38 @@
+{%- comment -%}
+  "Not sure which one?": the hero's winged robot comes back where a visitor might hesitate, as the store's guide.
+  The button opens WhatsApp when the store has a number (theme settings), else the contact page, else it is left out.
+{%- endcomment -%}
+{%- liquid
+  assign wa = settings.whatsapp_number | strip
+  assign hid = 'help-h-' | append: section.id
+-%}
+<section class="sec" aria-labelledby="{{ hid }}"><div class="wrap"><div class="helpband">
+  <div class="hb-bot" aria-hidden="true">
+    {%- if section.settings.image != blank -%}
+      {{ section.settings.image | image_url: width: 700 | image_tag: widths: '400,700', sizes: '(min-width:768px) 340px, 56vw', alt: '', loading: 'lazy' }}
+    {%- else -%}
+      {% render 'art', slot: 'hero-bot', sizes: '(min-width:768px) 340px, 56vw' %}
+    {%- endif -%}
+  </div>
+  <div class="hb-txt"><h2 id="{{ hid }}">{{ section.settings.title | escape }}</h2>
+    <p>{% if wa != blank %}{{ section.settings.text_wa | escape }}{% else %}{{ section.settings.text | escape }}{% endif %}</p>
+    {%- if wa != blank -%}
+      <button class="btn btn-ghost-dark" type="button" data-open="wa" aria-controls="wa">{% render 'icon', name: 'chat' %}Ask on WhatsApp</button>
+    {%- elsif settings.contact_page != blank -%}
+      <a class="btn btn-ghost-dark" href="{{ settings.contact_page.url }}">{% render 'icon', name: 'chat' %}Contact us</a>
+    {%- endif -%}
+  </div>
+</div></div></section>
+
+{% schema %}
+{
+  "name": "Help band",
+  "settings": [
+    { "type": "text", "id": "title", "label": "Heading", "default": "Not sure which one?" },
+    { "type": "textarea", "id": "text_wa", "label": "Text (with WhatsApp)", "default": "Send us a message on WhatsApp and we help you choose, before you buy." },
+    { "type": "textarea", "id": "text", "label": "Text (without WhatsApp)", "default": "Send us a message and we help you choose, before you buy." },
+    { "type": "image_picker", "id": "image", "label": "Picture", "info": "Empty: COUKOO's winged robot." }
+  ],
+  "presets": [{ "name": "Help band" }]
+}
+{% endschema %}

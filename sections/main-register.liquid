@@ -1,0 +1,18 @@
+<div class="wrap acct">
+  <h1>Create an account</h1>
+  {%- form 'create_customer' -%}
+    {%- if form.errors -%}<div class="notice notice-err" role="alert">{% render 'icon', name: 'info' %}<span>{{ form.errors | default_errors }}</span></div>{%- endif -%}
+    <div class="two">
+      <div class="field"><label for="rg-first">First name</label><input id="rg-first" type="text" name="customer[first_name]" autocomplete="given-name" value="{{ form.first_name }}"></div>
+      <div class="field"><label for="rg-last">Last name</label><input id="rg-last" type="text" name="customer[last_name]" autocomplete="family-name" value="{{ form.last_name }}"></div>
+    </div>
+    <div class="field"><label for="rg-email">Email</label><input id="rg-email" type="email" name="customer[email]" autocomplete="email" required value="{{ form.email }}"></div>
+    <div class="field"><label for="rg-pw">Password</label><input id="rg-pw" type="password" name="customer[password]" autocomplete="new-password" required></div>
+    <button class="btn btn-dark btn-block" type="submit">Create the account</button>
+    <p class="fine" style="margin-top:12px">Have one? <a href="{{ routes.account_login_url }}">Sign in</a></p>
+  {%- endform -%}
+</div>
+
+{% schema %}
+{ "name": "Create an account", "settings": [] }
+{% endschema %}

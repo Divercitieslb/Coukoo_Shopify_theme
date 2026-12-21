@@ -1,0 +1,34 @@
+{%- comment -%}
+  The cart drawer (opens from the header, the toast and the tab bar). theme.js asks Shopify for this section again
+  after every change and swaps #cart-inner, so the drawer always shows the cart as Shopify has it.
+{%- endcomment -%}
+<div class="drawer" id="cart" role="dialog" aria-modal="true" aria-labelledby="cart-title" aria-hidden="true"><div class="scrim"></div>
+  <div class="panel panel-r" id="cart-inner" data-count="{{ cart.item_count }}">
+    <div class="panel-hd"><h2 id="cart-title">Your cart{% if cart.item_count > 0 %} ({{ cart.item_count }}){% endif %}</h2>
+      <button class="icon-btn" type="button" data-close aria-label="Close the cart">{% render 'icon', name: 'close' %}</button></div>
+    <div class="panel-bd" id="cart-body">
+      {%- if cart.item_count == 0 -%}
+        {% render 'cart-empty' %}
+      {%- else -%}
+        {% render 'ship-bar' %}
+        <ul>{%- for item in cart.items -%}{% render 'cart-line', item: item, line: forloop.index %}{%- endfor -%}</ul>
+        {% render 'cart-upsell' %}
+      {%- endif -%}
+    </div>
+    {%- if cart.item_count > 0 -%}
+      <div class="panel-ft" id="cart-foot">
+        {%- for d in cart.cart_level_discount_applications -%}<div class="sum-row"><span>{{ d.title | escape }}</span><b>&minus;{{ d.total_allocated_amount | money }}</b></div>{%- endfor -%}
+        <div class="sum-row"><span>Subtotal</span><b id="cart-sub">{{ cart.total_price | money }}</b></div>
+        <p class="fine">Delivery is added at checkout.</p>
+        <form class="cart-actions" action="{{ routes.cart_url }}" method="post">
+          <button class="btn btn-buy btn-block" type="submit" name="checkout">Go to checkout</button>
+          <a class="btn btn-line btn-block" href="{{ routes.cart_url }}">View cart</a>
+        </form>
+      </div>
+    {%- endif -%}
+  </div>
+</div>
+
+{% schema %}
+{ "name": "Cart drawer", "settings": [] }
+{% endschema %}

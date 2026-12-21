@@ -1,0 +1,42 @@
+{%- comment -%} A product card (the demo's build_site.card). product, sizes (optional). {%- endcomment -%}
+{%- liquid
+  assign sizes = sizes | default: '(min-width:1400px) 310px, (min-width:1024px) 23vw, (min-width:640px) 31vw, 46vw'
+  assign multi = true
+  if product.has_only_default_variant or product.variants.size == 1
+    assign multi = false
+  endif
+  assign opts = ''
+  for o in product.options_with_values
+    if o.values.size > 1
+      assign n = o.name | downcase
+      assign last = n | slice: -1
+      if last == 's'
+        assign n = n | append: 'es'
+      else
+        assign n = n | append: 's'
+      endif
+      if opts != ''
+        assign opts = opts | append: ', '
+      endif
+      assign opts = opts | append: o.values.size | append: ' ' | append: n
+    endif
+  endfor
+-%}
+<article class="card" data-h="{{ product.handle }}">
+  <div class="card-media">
+    <a class="card-img" href="{{ product.url }}" tabindex="-1" aria-hidden="true">{% render 'product-media', product: product, sizes: sizes %}</a>
+    <button class="wish" type="button" data-wish="{{ product.handle }}" aria-pressed="false" aria-label="Save {{ product.title | escape }}">{% render 'icon', name: 'heart' %}</button>
+    {%- if product.available -%}
+      {%- if multi -%}
+        <a class="card-add" href="{{ product.url }}" aria-label="Choose options for {{ product.title | escape }}">{% render 'icon', name: 'plus' %}</a>
+      {%- else -%}
+        <button class="card-add" type="button" data-add="{{ product.selected_or_first_available_variant.id }}" data-title="{{ product.title | escape }}" aria-label="Add {{ product.title | escape }} to cart">{% render 'icon', name: 'plus' %}</button>
+      {%- endif -%}
+    {%- endif -%}
+  </div>
+  <div class="card-body">
+    <h3 class="card-title"><a href="{{ product.url }}">{{ product.title | escape }}</a></h3>
+    {%- if opts != '' -%}<p class="card-opts">{{ opts }}</p>{%- endif -%}
+    <p class="price">{% render 'price', product: product %}</p>
+  </div>
+</article>

@@ -1,0 +1,9 @@
+{%- comment -%} "Questions first? Contact us": the contact page if the store has one set (theme settings), else WhatsApp. lead, cls. {%- endcomment -%}
+{%- liquid
+  assign wa = settings.whatsapp_number | strip
+-%}
+{%- if settings.contact_page != blank -%}
+  <p class="{{ cls | default: 'pg-ask' }}">{{ lead | default: 'Questions first?' }} <a href="{{ settings.contact_page.url }}">Contact us</a></p>
+{%- elsif wa != blank -%}
+  <p class="{{ cls | default: 'pg-ask' }}">{{ lead | default: 'Questions first?' }} <a href="#wa" data-open="wa" aria-controls="wa">Ask us on WhatsApp</a></p>
+{%- endif -%}

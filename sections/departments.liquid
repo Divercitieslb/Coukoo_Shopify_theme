@@ -1,0 +1,58 @@
+{%- comment -%}
+  "Shop by department" (the demo's bento): one picture tile per department, cropped around its product. With a mouse,
+  hovering or focusing a tile crossfades its picture to the scene in use (0.5 s); phones keep the scene at rest.
+  Eight tiles fill the bento exactly (the first large, the fourth and the last wide).
+{%- endcomment -%}
+{%- assign hid = 'depts-h-' | append: section.id -%}
+<section class="sec" id="depts" aria-labelledby="{{ hid }}"><div class="wrap">
+  <div class="sec-hd"><h2 id="{{ hid }}">{{ section.settings.title | escape }}</h2>
+    <a href="{{ routes.all_products_collection_url }}">All products{% render 'icon', name: 'arrow-r' %}</a></div>
+  <div class="bento">
+    {%- assign k = 0 -%}
+    {%- for block in section.blocks -%}
+      {%- assign c = block.settings.collection -%}
+      {%- if c != blank -%}
+        {%- assign k = k | plus: 1 -%}
+        {%- liquid
+          case k
+            when 1
+              assign sizes = '(min-width:1024px) 50vw, 100vw'
+            when 4
+              assign sizes = '50vw'
+            when 8
+              assign sizes = '(min-width:1024px) 25vw, 100vw'
+            else
+              assign sizes = '(min-width:1024px) 25vw, 50vw'
+          endcase
+        -%}
+        <a class="dtile" data-tile href="{{ c.url }}"{% render 'dept-focus', collection: c, dept: c.handle, image: block.settings.image %} {{ block.shopify_attributes }}>
+          {%- render 'dept-media', collection: c, sizes: sizes, dept: c.handle, image: block.settings.image -%}
+          {%- render 'dept-use', collection: c, sizes: sizes, dept: c.handle, image: block.settings.image -%}
+          <div class="dtile-t"><h3>{{ block.settings.title | default: c.title | escape }}</h3><span>{{ c.all_products_count }} product{% if c.all_products_count != 1 %}s{% endif %}</span></div>
+          <span class="dtile-go" aria-hidden="true">{% render 'icon', name: 'arrow-r' %}</span></a>
+      {%- endif -%}
+    {%- endfor -%}
+  </div>
+</div></section>
+
+{% schema %}
+{
+  "name": "Departments",
+  "settings": [
+    { "type": "text", "id": "title", "label": "Heading", "default": "Shop by department" }
+  ],
+  "blocks": [
+    {
+      "type": "department",
+      "name": "Department",
+      "settings": [
+        { "type": "collection", "id": "collection", "label": "Collection" },
+        { "type": "text", "id": "title", "label": "Name on the tile", "info": "Empty: the collection's title." },
+        { "type": "image_picker", "id": "image", "label": "Picture", "info": "Empty: the collection's image, or the theme's own scene for this department." }
+      ]
+    }
+  ],
+  "max_blocks": 12,
+  "presets": [{ "name": "Departments" }]
+}
+{% endschema %}

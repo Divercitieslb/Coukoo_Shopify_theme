@@ -1,0 +1,22 @@
+{%- comment -%} A fitting line icon for a menu link, from where it leads. link. {%- endcomment -%}
+{%- liquid
+  assign u = link.url | downcase
+  assign t = link.title | downcase
+  if u contains 'shipping' or t contains 'deliver'
+    echo 'truck'
+  elsif u contains 'refund' or t contains 'return'
+    echo 'return'
+  elsif t contains 'contact' or t contains 'help'
+    echo 'chat'
+  elsif t contains 'question' or u contains 'faq'
+    echo 'info'
+  elsif u contains 'policies'
+    echo 'shield'
+  elsif t contains 'about'
+    echo 'shield'
+  elsif u contains '/collections'
+    echo 'grid'
+  else
+    echo 'arrow-r'
+  endif
+-%}

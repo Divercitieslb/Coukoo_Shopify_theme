@@ -1,0 +1,11 @@
+{%- comment -%} Saved items: kept on the visitor's device (localStorage); theme.js fills the grid with the theme's own product cards. {%- endcomment -%}
+<div class="wrap">
+  {% render 'crumbs', current: page.title %}
+  <div class="pg-hd" style="margin-bottom:4px"><h1>{{ page.title | escape }}</h1>{% render 'ask-line', lead: 'Questions about an item?' %}</div>
+  <p class="sec-sub" style="margin-bottom:16px">{{ section.settings.sub | escape }}</p>
+  <div id="wish-page" data-wish-page><noscript><p>Saved items need JavaScript.</p></noscript></div>
+</div>
+
+{% schema %}
+{ "name": "Saved items", "settings": [ { "type": "text", "id": "sub", "label": "Line under the heading", "default": "Kept on this device. Tap a heart to add or remove." } ] }
+{% endschema %}

@@ -1,0 +1,49 @@
+{
+  "sections": {
+    "main": {
+      "type": "contact",
+      "settings": {
+        "lead": "The quickest way to reach us is WhatsApp.",
+        "wa_text": "Contact us about a product or your order."
+      },
+      "blocks": {
+        "email": {
+          "type": "card",
+          "settings": {
+            "icon": "mail",
+            "title": "Email",
+            "text": "Add COUKOO LB's email address here",
+            "link": ""
+          },
+          "disabled": true
+        },
+        "hours": {
+          "type": "card",
+          "settings": {
+            "icon": "clock",
+            "title": "Opening hours",
+            "text": "Add the opening hours here"
+          },
+          "disabled": true
+        },
+        "faq": {
+          "type": "card",
+          "settings": {
+            "icon": "info",
+            "title": "Questions and answers",
+            "text": "Delivery, payment and returns.",
+            "link": "/pages/faq"
+          }
+        }
+      },
+      "block_order": [
+        "email",
+        "hours",
+        "faq"
+      ]
+    }
+  },
+  "order": [
+    "main"
+  ]
+}

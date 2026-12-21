@@ -1,0 +1,49 @@
+{%- comment -%}
+  The cart page: the free-delivery bar, the lines, "Add one of these", a note for the order, and the summary with Go
+  to checkout (Shopify's own checkout). A normal form: quantities and removals work without JavaScript; theme.js
+  updates them in place.
+{%- endcomment -%}
+<div class="wrap">
+  {% render 'crumbs', current: 'Cart' %}
+  <div class="pg-hd"><h1>Your cart</h1>{% render 'ask-line', lead: 'Questions before you order?' %}</div>
+  <div id="cart-page" data-cart-page="{{ section.id }}">
+    {%- if cart.item_count == 0 -%}
+      {% render 'cart-empty' %}
+    {%- else -%}
+      <form action="{{ routes.cart_url }}" method="post" id="cart-form" class="co">
+        <div>
+          {% render 'ship-bar' %}
+          <ul>{%- for item in cart.items -%}{% render 'cart-line', item: item, line: forloop.index %}{%- endfor -%}</ul>
+          {% render 'cart-upsell' %}
+          {%- if section.settings.show_note -%}
+            <div class="field cart-note"><label for="cart-note">{{ section.settings.note_label | escape }} <span style="font-weight:500;color:var(--muted)">(optional)</span></label>
+              <textarea id="cart-note" name="note" rows="3" data-cart-note>{{ cart.note }}</textarea></div>
+          {%- endif -%}
+        </div>
+        <aside class="co-sum" aria-labelledby="sum-h"><h2 id="sum-h">Order summary</h2>
+          <div class="sum-row"><span>Subtotal</span><b>{{ cart.items_subtotal_price | money }}</b></div>
+          {%- for d in cart.cart_level_discount_applications -%}<div class="sum-row"><span>{{ d.title | escape }}</span><b>&minus;{{ d.total_allocated_amount | money }}</b></div>{%- endfor -%}
+          <div class="sum-row sum-total"><span>Total</span><b>{{ cart.total_price | money }}</b></div>
+          <div class="cart-actions" id="buy-main" data-below>
+            <button class="btn btn-buy btn-block" type="submit" name="checkout">Go to checkout</button>
+            <a class="btn btn-line btn-block" href="{{ routes.all_products_collection_url }}">Keep shopping</a>
+            <noscript><button class="btn btn-line btn-block" type="submit" name="update">Update the cart</button></noscript>
+          </div>
+          <p class="fine" style="margin-top:12px">Delivery{% if cart.taxes_included %}{% else %} and taxes{% endif %} are worked out at checkout{% if cart.taxes_included %}; prices include tax{% endif %}.</p>
+        </aside>
+      </form>
+      <div class="sticky-buy" id="sticky-buy" aria-hidden="true"><div class="sb-t"><b>Total</b><span>{{ cart.total_price | money }}</span></div>
+        <button class="btn btn-buy" type="submit" form="cart-form" name="checkout" tabindex="-1">Go to checkout</button></div>
+    {%- endif -%}
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "Cart",
+  "settings": [
+    { "type": "checkbox", "id": "show_note", "label": "Let customers add a note", "default": true },
+    { "type": "text", "id": "note_label", "label": "Note label", "default": "A note for your order" }
+  ]
+}
+{% endschema %}

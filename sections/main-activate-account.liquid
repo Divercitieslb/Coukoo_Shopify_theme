@@ -1,0 +1,14 @@
+<div class="wrap acct">
+  <h1>Activate your account</h1>
+  {%- form 'activate_customer_password' -%}
+    {%- if form.errors -%}<div class="notice notice-err" role="alert">{% render 'icon', name: 'info' %}<span>{{ form.errors | default_errors }}</span></div>{%- endif -%}
+    <div class="field"><label for="ac-pw">Password</label><input id="ac-pw" type="password" name="customer[password]" autocomplete="new-password" required></div>
+    <div class="field"><label for="ac-pw2">The same password again</label><input id="ac-pw2" type="password" name="customer[password_confirmation]" autocomplete="new-password" required></div>
+    <button class="btn btn-dark btn-block" type="submit">Activate the account</button>
+    <button class="btn btn-line btn-block" type="submit" name="decline" style="margin-top:10px">Decline</button>
+  {%- endform -%}
+</div>
+
+{% schema %}
+{ "name": "Activate account", "settings": [] }
+{% endschema %}

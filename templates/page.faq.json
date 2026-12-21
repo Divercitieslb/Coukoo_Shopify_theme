@@ -1,0 +1,110 @@
+{
+  "sections": {
+    "main": {
+      "type": "faq",
+      "settings": {
+        "lead": "Short answers about ordering, delivery, payment and returns."
+      },
+      "blocks": {
+        "g-ordering": {
+          "type": "group",
+          "settings": {
+            "title": "Ordering"
+          }
+        },
+        "q-order": {
+          "type": "question",
+          "settings": {
+            "question": "How do I order?",
+            "answer": "<p>Add what you want to your cart, open the cart and tap Go to checkout. Checkout asks for your contact details and the delivery address.</p>"
+          }
+        },
+        "q-ask": {
+          "type": "question",
+          "settings": {
+            "question": "Can I ask before I order?",
+            "answer": "<p>Yes. Tap Help or Ask us on WhatsApp on any page.</p>"
+          },
+          "disabled": true
+        },
+        "g-delivery": {
+          "type": "group",
+          "settings": {
+            "title": "Delivery"
+          },
+          "disabled": true
+        },
+        "q-time": {
+          "type": "question",
+          "settings": {
+            "question": "How long does delivery take?",
+            "answer": "<p>1–3 working days after you order.</p>"
+          },
+          "disabled": true
+        },
+        "q-cost": {
+          "type": "question",
+          "settings": {
+            "question": "How much is delivery?",
+            "answer": "<p>$4 an order, and free over $50. Express is $8.</p>"
+          },
+          "disabled": true
+        },
+        "g-payment": {
+          "type": "group",
+          "settings": {
+            "title": "Payment"
+          },
+          "disabled": true
+        },
+        "q-pay": {
+          "type": "question",
+          "settings": {
+            "question": "How can I pay?",
+            "answer": "<p>Cash on delivery, or by card.</p>"
+          },
+          "disabled": true
+        },
+        "g-returns": {
+          "type": "group",
+          "settings": {
+            "title": "Returns"
+          },
+          "disabled": true
+        },
+        "q-return": {
+          "type": "question",
+          "settings": {
+            "question": "Can I return something?",
+            "answer": "<p>Yes, within 7 days of delivery, unused and in its original packaging.</p>"
+          },
+          "disabled": true
+        },
+        "q-how": {
+          "type": "question",
+          "settings": {
+            "question": "How do I start a return?",
+            "answer": "<p>Send us a message on WhatsApp with your order details.</p>"
+          },
+          "disabled": true
+        }
+      },
+      "block_order": [
+        "g-ordering",
+        "q-order",
+        "q-ask",
+        "g-delivery",
+        "q-time",
+        "q-cost",
+        "g-payment",
+        "q-pay",
+        "g-returns",
+        "q-return",
+        "q-how"
+      ]
+    }
+  },
+  "order": [
+    "main"
+  ]
+}

@@ -1,0 +1,107 @@
+{%- comment -%}
+  The footer (the demo's build_site.footer): the logo on COUKOO's navy, a line about the store, WhatsApp, how people
+  can pay (the payment methods the store has switched on, and cash on delivery when theme settings say so), the
+  menus (blocks) and the policies the store has written.
+{%- endcomment -%}
+{%- liquid
+  assign wa = settings.whatsapp_number | strip
+  assign show_pay = false
+  if section.settings.show_payment and shop.enabled_payment_types.size > 0
+    assign show_pay = true
+  endif
+  if settings.cash_on_delivery
+    assign show_pay = true
+  endif
+-%}
+<footer class="ft">
+  <div class="wrap">
+    <div class="ft-top">
+      <div class="ft-brand">
+        {%- if settings.logo_on_dark != blank -%}
+          {{ settings.logo_on_dark | image_url: width: 480 | image_tag: alt: shop.name, widths: '240,360,480', class: 'ft-logo-img' }}
+        {%- else -%}
+          {% render 'logo-footer' %}
+        {%- endif -%}
+        {%- if section.settings.blurb != blank -%}<p>{{ section.settings.blurb | escape }}</p>{%- endif -%}
+        {%- if wa != blank -%}<button class="btn btn-ghost-dark" type="button" data-open="wa" aria-controls="wa">{% render 'icon', name: 'chat' %}Ask on WhatsApp</button>{%- endif -%}
+        {%- if show_pay -%}
+          <div class="pay-h"><h2 style="margin:0">Pay with</h2></div>
+          <div class="pay">
+            {%- if settings.cash_on_delivery -%}<span>{% render 'icon', name: 'cash' %}Cash on delivery</span>{%- endif -%}
+            {%- if section.settings.show_payment -%}
+              {%- for type in shop.enabled_payment_types -%}<span class="pay-card">{{ type | payment_type_svg_tag: class: 'pay-ic' }}</span>{%- endfor -%}
+            {%- endif -%}
+          </div>
+        {%- endif -%}
+        {%- if section.settings.show_newsletter -%}
+          {%- form 'customer', id: 'ft-news', class: 'ft-news' -%}
+            <input type="hidden" name="contact[tags]" value="newsletter">
+            <label for="ft-news-email">{{ section.settings.newsletter_label | escape }}</label>
+            <div class="ft-news-row"><input id="ft-news-email" type="email" name="contact[email]" autocomplete="email" required placeholder="Your email">
+              <button class="btn btn-buy" type="submit">Sign up</button></div>
+            {%- if form.posted_successfully? -%}<p class="ft-news-ok" role="status">Thank you. You're signed up.</p>{%- endif -%}
+            {%- if form.errors -%}<p class="ft-news-err" role="alert">{{ form.errors.messages['email'] | default: 'Check the email address.' }}</p>{%- endif -%}
+          {%- endform -%}
+        {%- endif -%}
+      </div>
+      <div class="ft-cols">
+        {%- for block in section.blocks -%}
+          {%- assign links = block.settings.menu.links -%}
+          {%- if links.size > 0 -%}
+            <div {{ block.shopify_attributes }}><h2>{{ block.settings.heading | default: block.settings.menu.title | escape }}</h2>
+              <ul>{%- for link in links -%}<li><a href="{{ link.url }}">{{ link.title | escape }}</a></li>{%- endfor -%}</ul></div>
+          {%- endif -%}
+        {%- endfor -%}
+        {%- if section.settings.show_policies and shop.policies.size > 0 -%}
+          <div><h2>Policies</h2><ul>{%- for policy in shop.policies -%}<li><a href="{{ policy.url }}">{{ policy.title | escape }}</a></li>{%- endfor -%}</ul></div>
+        {%- endif -%}
+      </div>
+    </div>
+    <div class="ft-bot">
+      <span>&copy; {{ 'now' | date: '%Y' }} {{ shop.name | escape }}</span>
+      {%- if localization.available_countries.size > 1 or localization.available_languages.size > 1 -%}
+        {%- form 'localization', id: 'ft-loc', class: 'ft-loc' -%}
+          {%- if localization.available_countries.size > 1 -%}
+            <label class="vh" for="ft-country">Country</label>
+            <select id="ft-country" name="country_code" onchange="this.form.submit()">
+              {%- for c in localization.available_countries -%}<option value="{{ c.iso_code }}"{% if c.iso_code == localization.country.iso_code %} selected{% endif %}>{{ c.name }} ({{ c.currency.iso_code }} {{ c.currency.symbol }})</option>{%- endfor -%}
+            </select>
+          {%- endif -%}
+          {%- if localization.available_languages.size > 1 -%}
+            <label class="vh" for="ft-lang">Language</label>
+            <select id="ft-lang" name="locale_code" onchange="this.form.submit()">
+              {%- for l in localization.available_languages -%}<option value="{{ l.iso_code }}"{% if l.iso_code == localization.language.iso_code %} selected{% endif %}>{{ l.endonym_name | capitalize }}</option>{%- endfor -%}
+            </select>
+          {%- endif -%}
+          <noscript><button class="btn btn-ghost-dark" type="submit">Update</button></noscript>
+        {%- endform -%}
+      {%- endif -%}
+    </div>
+  </div>
+</footer>
+
+{% schema %}
+{
+  "name": "Footer",
+  "class": "section-footer",
+  "enabled_on": { "groups": ["footer"] },
+  "settings": [
+    { "type": "text", "id": "blurb", "label": "Line about the store", "default": "An online store for everyday things." },
+    { "type": "checkbox", "id": "show_payment", "label": "Show the payment methods", "default": true, "info": "The methods switched on in Settings > Payments. Cash on delivery shows when Theme settings > Store says so." },
+    { "type": "checkbox", "id": "show_policies", "label": "Show the policies column", "default": true, "info": "Lists the policies written in Settings > Policies." },
+    { "type": "checkbox", "id": "show_newsletter", "label": "Show the email sign-up", "default": false },
+    { "type": "text", "id": "newsletter_label", "label": "Sign-up label", "default": "News and offers by email" }
+  ],
+  "blocks": [
+    {
+      "type": "menu",
+      "name": "Menu",
+      "settings": [
+        { "type": "text", "id": "heading", "label": "Heading" },
+        { "type": "link_list", "id": "menu", "label": "Menu" }
+      ]
+    }
+  ],
+  "max_blocks": 4
+}
+{% endschema %}

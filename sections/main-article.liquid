@@ -1,0 +1,16 @@
+<div class="wrap">
+  {% render 'crumbs', t1: blog.title, u1: blog.url, current: article.title %}
+  <article class="page post">
+    <h1>{{ article.title | escape }}</h1>
+    <p class="fine">{{ article.published_at | time_tag: format: 'date' }}{% if article.author != blank %}, {{ article.author | escape }}{% endif %}</p>
+    {%- if article.image -%}{{ article.image | image_url: width: 1600 | image_tag: widths: '480,800,1200,1600', sizes: '(min-width:900px) 820px, 100vw', alt: article.image.alt | default: '', fetchpriority: 'high', class: 'post-img' }}{%- endif -%}
+    <div class="rte">{{ article.content }}</div>
+  </article>
+</div>
+<script type="application/ld+json">
+  {"@context":"https://schema.org","@type":"BlogPosting","headline":{{ article.title | json }},"datePublished":{{ article.published_at | date: '%Y-%m-%dT%H:%M:%S%z' | json }},"url":{{ request.origin | append: article.url | json }}}
+</script>
+
+{% schema %}
+{ "name": "Blog post", "settings": [] }
+{% endschema %}

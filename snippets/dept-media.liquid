@@ -1,0 +1,38 @@
+{%- comment -%}
+  A department's picture (the build_site.dmedia of the demo): the collection's own image when it has one (or its
+  department's, for a sub-category); else the theme's own department scene; else a branded stand-in, so no slot is
+  ever empty. collection, sizes, eager (first screen), dept (optional, the department's handle), image (optional, a picture
+  chosen in the editor, which wins).
+{%- endcomment -%}
+{%- liquid
+  if dept == blank
+    capture dept
+      render 'dept-of', handle: collection.handle
+    endcapture
+  endif
+  assign pic = image | default: collection.image
+  if pic == blank and dept != collection.handle
+    assign pic = collections[dept].image
+  endif
+  assign slot = 'dept-' | append: dept
+  capture has
+    render 'art', slot: slot, mode: 'has'
+  endcapture
+  if pic != blank
+    assign fp = 'object-position:' | append: pic.presentation.focal_point
+  endif
+-%}
+{%- if pic != blank -%}
+  <div class="dm">
+    {%- if eager -%}
+      {{ pic | image_url: width: 1600 | image_tag: widths: '320,480,640,960,1280,1600', sizes: sizes, alt: '', fetchpriority: 'high', style: fp }}
+    {%- else -%}
+      {{ pic | image_url: width: 1600 | image_tag: widths: '120,320,480,640,960,1280,1600', sizes: sizes, alt: '', loading: 'lazy', style: fp }}
+    {%- endif -%}
+  </div>
+{%- elsif has == '1' -%}
+  <div class="dm">{% render 'art', slot: slot, sizes: sizes, eager: eager %}</div>
+{%- else -%}
+  {%- capture ic -%}{% render 'icon-for', handle: dept, fallback: 'grid' %}{%- endcapture -%}
+  <div class="dm dm-stand" aria-hidden="true">{% render 'icon', name: ic %}</div>
+{%- endif -%}

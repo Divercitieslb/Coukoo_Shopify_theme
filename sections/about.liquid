@@ -1,0 +1,39 @@
+{%- comment -%} About the store: the heading and lead with the roundel logo, "What shopping here is like" (feature blocks), then the page's own text. {%- endcomment -%}
+<div class="wrap">
+  {% render 'crumbs', current: page.title %}
+  <article class="page">
+    <div class="about-hero"><div><h1>{{ page.title | escape }}</h1>
+      {%- if section.settings.lead != blank -%}<p class="lead">{{ section.settings.lead | escape }}</p>{%- endif -%}
+      {% render 'ask-line' %}
+      {%- if section.settings.mascot != blank -%}<p style="margin-top:12px">{{ section.settings.mascot | escape }}</p>{%- endif -%}</div>
+      {%- if section.settings.image != blank -%}{{ section.settings.image | image_url: width: 600 | image_tag: class: 'roundel', alt: '', widths: '300,600' }}{%- else -%}{% render 'logo-full' %}{%- endif -%}
+    </div>
+    {%- if section.blocks.size > 0 -%}
+      <h2>{{ section.settings.features_title | escape }}</h2>
+      <div class="features">{%- for block in section.blocks -%}<div class="feature" {{ block.shopify_attributes }}>{% render 'icon', name: block.settings.icon %}<h3>{{ block.settings.title | escape }}</h3><p>{{ block.settings.text | escape }}</p></div>{%- endfor -%}</div>
+    {%- endif -%}
+    {%- if page.content != blank -%}<div class="rte">{{ page.content }}</div>{%- endif -%}
+    <p style="margin-top:20px"><a class="btn btn-dark" href="{{ routes.all_products_collection_url }}">Browse all products</a></p>
+  </article>
+</div>
+
+{% schema %}
+{
+  "name": "About",
+  "settings": [
+    { "type": "textarea", "id": "lead", "label": "Lead", "default": "An online store for everyday things." },
+    { "type": "textarea", "id": "mascot", "label": "Second line", "default": "Our mascot is a small winged robot. You find it on every page, and it flies along your cart as it fills." },
+    { "type": "image_picker", "id": "image", "label": "Picture", "info": "Empty: the round logo." },
+    { "type": "text", "id": "features_title", "label": "Features heading", "default": "What shopping here is like" }
+  ],
+  "blocks": [
+    { "type": "feature", "name": "Feature", "settings": [
+      { "type": "select", "id": "icon", "label": "Icon", "default": "search", "options": [
+        { "value": "search", "label": "Search" }, { "value": "chat", "label": "Chat" }, { "value": "cash", "label": "Cash" },
+        { "value": "heart", "label": "Heart" }, { "value": "truck", "label": "Delivery" }, { "value": "shield", "label": "Shield" }, { "value": "return", "label": "Returns" } ] },
+      { "type": "text", "id": "title", "label": "Title" },
+      { "type": "textarea", "id": "text", "label": "Text" } ] }
+  ],
+  "max_blocks": 8
+}
+{% endschema %}

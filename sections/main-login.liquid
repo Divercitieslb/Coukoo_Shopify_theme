@@ -1,0 +1,29 @@
+<div class="wrap acct">
+  <h1>Sign in</h1>
+  <div id="login-box">
+    {%- form 'customer_login', id: 'login-form' -%}
+      {%- if form.errors -%}<div class="notice notice-err" role="alert">{% render 'icon', name: 'info' %}<span>{{ form.errors | default_errors }}</span></div>{%- endif -%}
+      <div class="field"><label for="li-email">Email</label><input id="li-email" type="email" name="customer[email]" autocomplete="email" required></div>
+      {%- if form.password_needed -%}<div class="field"><label for="li-pw">Password</label><input id="li-pw" type="password" name="customer[password]" autocomplete="current-password" required></div>{%- endif -%}
+      <button class="btn btn-dark btn-block" type="submit">Sign in</button>
+      <p class="fine" style="margin-top:12px"><a href="#recover" data-recover>Forgot your password?</a> &middot; <a href="{{ routes.account_register_url }}">Create an account</a></p>
+    {%- endform -%}
+  </div>
+  <div id="recover" class="acct-recover">
+    <h2>Reset your password</h2>
+    {%- form 'recover_customer_password' -%}
+      {%- if form.posted_successfully? -%}<p class="notice" role="status">{% render 'icon', name: 'check' %}<span>We sent you an email with a link to reset your password.</span></p>{%- endif -%}
+      {%- if form.errors -%}<div class="notice notice-err" role="alert">{% render 'icon', name: 'info' %}<span>{{ form.errors | default_errors }}</span></div>{%- endif -%}
+      <div class="field"><label for="rc-email">Email</label><input id="rc-email" type="email" name="email" autocomplete="email" required></div>
+      <button class="btn btn-line" type="submit">Send the link</button>
+    {%- endform -%}
+  </div>
+  {%- if shop.checkout.guest_login -%}
+    <h2>Or check out as a guest</h2>
+    {%- form 'guest_login' -%}<button class="btn btn-line" type="submit">Continue as a guest</button>{%- endform -%}
+  {%- endif -%}
+</div>
+
+{% schema %}
+{ "name": "Sign in", "settings": [] }
+{% endschema %}

@@ -1,0 +1,24 @@
+{%- comment -%}
+  The WhatsApp composer and button (only when the store has a WhatsApp number in theme settings), the toast and the
+  live region that announces cart changes.
+{%- endcomment -%}
+{%- liquid
+  assign wa = settings.whatsapp_number | strip
+-%}
+{%- if wa != blank -%}
+<div class="drawer sheet" id="wa" role="dialog" aria-modal="true" aria-labelledby="wa-h" aria-hidden="true"><div class="scrim"></div>
+  <div class="panel" style="max-width:520px;margin:0 auto">
+    <div class="panel-hd"><h2 id="wa-h">Chat with {{ shop.name | escape }}</h2><button class="icon-btn" type="button" data-close aria-label="Close">{% render 'icon', name: 'close' %}</button></div>
+    <div class="panel-bd">
+      <p class="wa-bubble">{{ settings.whatsapp_greeting | default: 'Hello! Ask us about any product, delivery or your order.' | escape }}</p>
+      <div class="field" style="margin-top:16px"><label for="wa-text">Your message</label>
+        <textarea id="wa-text" rows="3">Hello, I have a question.</textarea></div>
+      <button class="btn btn-buy btn-block" type="button" id="wa-go">{% render 'icon', name: 'chat' %}Open WhatsApp</button>
+      <p class="fine" style="margin-top:10px">This opens WhatsApp with your message, to {{ shop.name | escape }}.</p>
+    </div>
+  </div>
+</div>
+<button class="wa-fab" type="button" data-open="wa" aria-controls="wa" aria-expanded="false">{% render 'icon', name: 'chat' %}<span>Help<span class="vh"> on WhatsApp</span></span></button>
+{%- endif -%}
+<div class="toast" id="toast">{% render 'icon', name: 'check' %}<p></p><button class="btn btn-buy" type="button" hidden>View cart</button></div>
+<div class="vh" id="live" aria-live="polite" aria-atomic="true"></div>

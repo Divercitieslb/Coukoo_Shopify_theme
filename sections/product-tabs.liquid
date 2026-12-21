@@ -1,0 +1,48 @@
+{%- comment -%} "Our picks": a tab per collection, four products in each, those with a photo first. {%- endcomment -%}
+{%- assign hid = 'picks-h-' | append: section.id -%}
+<section class="sec" aria-labelledby="{{ hid }}"><div class="wrap">
+  <div class="sec-hd"><div><h2 id="{{ hid }}">{{ section.settings.title | escape }}</h2>
+    {%- if section.settings.sub != blank -%}<p class="sec-sub">{{ section.settings.sub | escape }}</p>{%- endif -%}</div></div>
+  {%- assign tabs = section.blocks | where: 'type', 'tab' -%}
+  <div class="tabs" role="tablist" aria-label="{{ section.settings.title | escape }}">
+    {%- for block in tabs -%}
+      {%- if block.settings.collection != blank -%}
+        <button type="button" role="tab" id="tb-{{ block.id }}" aria-selected="{% if forloop.first %}true{% else %}false{% endif %}" aria-controls="tp-{{ block.id }}" tabindex="{% if forloop.first %}0{% else %}-1{% endif %}" {{ block.shopify_attributes }}>{{ block.settings.label | default: block.settings.collection.title | escape }}</button>
+      {%- endif -%}
+    {%- endfor -%}
+  </div>
+  {%- for block in tabs -%}
+    {%- assign c = block.settings.collection -%}
+    {%- if c != blank -%}
+      <div class="tabpanel" role="tabpanel" id="tp-{{ block.id }}" aria-labelledby="tb-{{ block.id }}"{% unless forloop.first %} hidden{% endunless %}>
+        <div class="grid">
+          {%- assign shown = 0 -%}
+          {%- for p in c.products limit: 24 -%}
+            {%- if shown < 4 and p.featured_media != blank -%}{% render 'product-card', product: p %}{%- assign shown = shown | plus: 1 -%}{%- endif -%}
+          {%- endfor -%}
+          {%- for p in c.products limit: 24 -%}
+            {%- if shown < 4 and p.featured_media == blank -%}{% render 'product-card', product: p %}{%- assign shown = shown | plus: 1 -%}{%- endif -%}
+          {%- endfor -%}
+        </div>
+        <div class="tab-more"><a class="btn btn-line" href="{{ c.url }}">Shop all {{ c.title | escape }}</a></div>
+      </div>
+    {%- endif -%}
+  {%- endfor -%}
+</div></section>
+
+{% schema %}
+{
+  "name": "Product tabs",
+  "settings": [
+    { "type": "text", "id": "title", "label": "Heading", "default": "Our picks" },
+    { "type": "text", "id": "sub", "label": "Line under the heading", "default": "Four from each department." }
+  ],
+  "blocks": [
+    { "type": "tab", "name": "Tab", "settings": [
+      { "type": "collection", "id": "collection", "label": "Collection" },
+      { "type": "text", "id": "label", "label": "Tab name", "info": "Empty: the collection's title." } ] }
+  ],
+  "max_blocks": 10,
+  "presets": [{ "name": "Product tabs" }]
+}
+{% endschema %}

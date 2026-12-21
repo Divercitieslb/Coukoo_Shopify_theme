@@ -1,0 +1,259 @@
+{
+  "sections": {
+    "hero": {
+      "type": "hero-ring",
+      "settings": {
+        "line1": "One cart",
+        "line2": "for everything.",
+        "sub": "Electronics, home and kitchen, beauty, fashion and more, from one store.",
+        "label1": "Shop all products",
+        "label2": "Shop by department"
+      },
+      "blocks": {
+        "d-electronics": {
+          "type": "department",
+          "settings": {
+            "collection": "electronics",
+            "label": "Electronics"
+          }
+        },
+        "d-home-kitchen": {
+          "type": "department",
+          "settings": {
+            "collection": "home-kitchen",
+            "label": "Home & kitchen"
+          }
+        },
+        "d-beauty": {
+          "type": "department",
+          "settings": {
+            "collection": "beauty",
+            "label": "Beauty & care"
+          }
+        },
+        "d-fashion": {
+          "type": "department",
+          "settings": {
+            "collection": "fashion",
+            "label": "Fashion"
+          }
+        },
+        "d-kids-toys": {
+          "type": "department",
+          "settings": {
+            "collection": "kids-toys",
+            "label": "Kids & toys"
+          }
+        },
+        "d-sports-outdoors": {
+          "type": "department",
+          "settings": {
+            "collection": "sports-outdoors",
+            "label": "Sports & outdoors"
+          }
+        },
+        "d-tools-car": {
+          "type": "department",
+          "settings": {
+            "collection": "tools-car",
+            "label": "Tools & car"
+          }
+        },
+        "d-office-school": {
+          "type": "department",
+          "settings": {
+            "collection": "office-school",
+            "label": "Office & school"
+          }
+        },
+        "p-delivery": {
+          "type": "promise",
+          "settings": {
+            "icon": "truck",
+            "title": "Free delivery over $50",
+            "text": "Otherwise $4 an order"
+          },
+          "disabled": true
+        },
+        "p-cod": {
+          "type": "promise",
+          "settings": {
+            "icon": "cash",
+            "title": "Cash on delivery",
+            "text": "Pay when your order arrives"
+          },
+          "disabled": true
+        },
+        "p-returns": {
+          "type": "promise",
+          "settings": {
+            "icon": "return",
+            "title": "Returns within 7 days",
+            "text": "Unused items in their packaging"
+          },
+          "disabled": true
+        },
+        "p-help": {
+          "type": "promise",
+          "settings": {
+            "icon": "chat",
+            "title": "Help on WhatsApp",
+            "text": "Ask us before you buy"
+          },
+          "disabled": true
+        }
+      },
+      "block_order": [
+        "d-electronics",
+        "d-home-kitchen",
+        "d-beauty",
+        "d-fashion",
+        "d-kids-toys",
+        "d-sports-outdoors",
+        "d-tools-car",
+        "d-office-school",
+        "p-delivery",
+        "p-cod",
+        "p-returns",
+        "p-help"
+      ]
+    },
+    "departments": {
+      "type": "departments",
+      "settings": {
+        "title": "Shop by department"
+      },
+      "blocks": {
+        "t-electronics": {
+          "type": "department",
+          "settings": {
+            "collection": "electronics"
+          }
+        },
+        "t-home-kitchen": {
+          "type": "department",
+          "settings": {
+            "collection": "home-kitchen"
+          }
+        },
+        "t-beauty": {
+          "type": "department",
+          "settings": {
+            "collection": "beauty"
+          }
+        },
+        "t-fashion": {
+          "type": "department",
+          "settings": {
+            "collection": "fashion"
+          }
+        },
+        "t-kids-toys": {
+          "type": "department",
+          "settings": {
+            "collection": "kids-toys"
+          }
+        },
+        "t-sports-outdoors": {
+          "type": "department",
+          "settings": {
+            "collection": "sports-outdoors"
+          }
+        },
+        "t-tools-car": {
+          "type": "department",
+          "settings": {
+            "collection": "tools-car"
+          }
+        },
+        "t-office-school": {
+          "type": "department",
+          "settings": {
+            "collection": "office-school"
+          }
+        }
+      },
+      "block_order": [
+        "t-electronics",
+        "t-home-kitchen",
+        "t-beauty",
+        "t-fashion",
+        "t-kids-toys",
+        "t-sports-outdoors",
+        "t-tools-car",
+        "t-office-school"
+      ]
+    },
+    "picks": {
+      "type": "product-tabs",
+      "settings": {
+        "title": "Our picks",
+        "sub": "Four from each department."
+      },
+      "blocks": {
+        "tab-electronics": {
+          "type": "tab",
+          "settings": {
+            "collection": "electronics"
+          }
+        },
+        "tab-home-kitchen": {
+          "type": "tab",
+          "settings": {
+            "collection": "home-kitchen"
+          }
+        },
+        "tab-beauty": {
+          "type": "tab",
+          "settings": {
+            "collection": "beauty"
+          }
+        },
+        "tab-fashion": {
+          "type": "tab",
+          "settings": {
+            "collection": "fashion"
+          }
+        },
+        "tab-kids-toys": {
+          "type": "tab",
+          "settings": {
+            "collection": "kids-toys"
+          }
+        }
+      },
+      "block_order": [
+        "tab-electronics",
+        "tab-home-kitchen",
+        "tab-beauty",
+        "tab-fashion",
+        "tab-kids-toys"
+      ]
+    },
+    "help": {
+      "type": "help-band",
+      "settings": {}
+    },
+    "under20": {
+      "type": "product-row",
+      "settings": {
+        "collection": "under-20",
+        "title": "Under $20",
+        "sub": "Small things, small prices.",
+        "limit": 12
+      }
+    },
+    "recent": {
+      "type": "recently-viewed",
+      "settings": {}
+    }
+  },
+  "order": [
+    "hero",
+    "departments",
+    "picks",
+    "help",
+    "under20",
+    "recent"
+  ]
+}

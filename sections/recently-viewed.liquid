@@ -1,0 +1,20 @@
+{%- comment -%}
+  Recently viewed: the products this visitor opened, kept on their device (localStorage); theme.js fills the row
+  with the theme's own product cards (/products/<handle>?view=card) and leaves it hidden when there are none.
+{%- endcomment -%}
+{%- assign hid = 'recent-h-' | append: section.id -%}
+<section class="sec row-wrap" aria-labelledby="{{ hid }}" data-recent hidden><div class="wrap">
+  <div class="sec-hd"><div><h2 id="{{ hid }}">{{ section.settings.title | escape }}</h2></div>
+    <div style="display:flex;align-items:center;gap:12px"><div class="row-nav">
+      <button type="button" data-prev aria-label="Scroll {{ section.settings.title | escape }} back">{% render 'icon', name: 'chev-l' %}</button>
+      <button type="button" data-next aria-label="Scroll {{ section.settings.title | escape }} forward">{% render 'icon', name: 'chev-r' %}</button></div></div></div>
+  <div class="row"></div>
+</div></section>
+
+{% schema %}
+{
+  "name": "Recently viewed",
+  "settings": [ { "type": "text", "id": "title", "label": "Heading", "default": "Recently viewed" } ],
+  "presets": [{ "name": "Recently viewed" }]
+}
+{% endschema %}

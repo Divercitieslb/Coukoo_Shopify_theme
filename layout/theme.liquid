@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="{{ request.locale.iso_code }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#011247">
+  <link rel="canonical" href="{{ canonical_url }}">
+  {%- if settings.favicon != blank -%}
+    <link rel="icon" type="image/png" href="{{ settings.favicon | image_url: width: 96, height: 96 }}">
+  {%- else -%}
+    <link rel="icon" type="image/svg+xml" href="{{ 'favicon.svg' | asset_url }}">
+  {%- endif -%}
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <title>{{ page_title }}{% if current_tags %} &ndash; {{ current_tags | join: ', ' }}{% endif %}{% if current_page != 1 %} &ndash; page {{ current_page }}{% endif %}{% unless page_title contains shop.name %} | {{ shop.name }}{% endunless %}</title>
+  {%- if page_description -%}<meta name="description" content="{{ page_description | escape }}">{%- endif -%}
+  {% render 'meta-tags' %}
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Saira:wdth,wght@100..125,400..800&display=swap" media="print" onload="this.media='all'">
+  <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Saira:wdth,wght@100..125,400..800&display=swap"></noscript>
+  {{ 'coukoo.css' | asset_url | stylesheet_tag }}
+  {{ 'theme.css' | asset_url | stylesheet_tag }}
+  <script>matchMedia("(prefers-reduced-motion: reduce)").matches||document.documentElement.classList.add("js-motion")</script>
+  {{ content_for_header }}
+  {%- if request.page_type == 'index' -%}
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "Organization",
+        "name": {{ shop.name | json }},
+        "url": {{ request.origin | append: routes.root_url | json }}
+        {%- if settings.logo != blank -%},"logo": {{ settings.logo | image_url: width: 600 | prepend: 'https:' | json }}{%- endif -%}
+      }
+    </script>
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "WebSite",
+        "name": {{ shop.name | json }},
+        "url": {{ request.origin | append: routes.root_url | json }},
+        "potentialAction": {
+          "@type": "SearchAction",
+          "target": {{ request.origin | append: routes.search_url | append: '?q={search_term_string}' | json }},
+          "query-input": "required name=search_term_string"
+        }
+      }
+    </script>
+  {%- endif -%}
+</head>
+<body class="t-{{ request.page_type | handle }}">
+  <a class="skip" href="#main">Skip to content</a>
+  {% render 'icon-sprite' %}
+  {% sections 'header-group' %}
+  <main id="main"{% if request.page_type == 'search' or request.page_type == 'cart' %} class="fill"{% endif %} tabindex="-1">
+    {{ content_for_layout }}
+  </main>
+  {% sections 'footer-group' %}
+  {% render 'tab-bar' %}
+  {% render 'menu-drawer' %}
+  {% section 'cart-drawer' %}
+  {% render 'overlays' %}
+  {%- liquid
+    assign free = settings.free_shipping_threshold | times: 100
+    assign wa = settings.whatsapp_number | remove: '+' | remove: ' ' | remove: '-' | remove: '(' | remove: ')'
+  -%}
+  <script>
+    window.CK = {
+      root: {{ routes.root_url | json }},
+      cart: {{ routes.cart_url | json }},
+      cartAdd: {{ routes.cart_add_url | json }},
+      cartChange: {{ routes.cart_change_url | json }},
+      search: {{ routes.search_url | json }},
+      suggest: {{ routes.predictive_search_url | json }},
+      money: {{ shop.money_format | json }},
+      free: {% if settings.free_shipping_threshold > 0 %}{{ free | round }}{% else %}0{% endif %},
+      wa: {{ wa | json }},
+      page: {{ request.page_type | json }}{% if template.name == 'product' %},
+      product: {{ product.handle | json }}{% endif %}
+    };
+  </script>
+  <script src="{{ 'theme.js' | asset_url }}" defer></script>
+</body>
+</html>

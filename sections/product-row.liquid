@@ -1,0 +1,28 @@
+{%- comment -%} A scrolling row of products from one collection, e.g. "Under $20" (an automated collection: price under 20). {%- endcomment -%}
+{%- assign c = section.settings.collection -%}
+{%- if c != blank and c.products_count > 0 -%}
+  {%- assign hid = 'row-h-' | append: section.id -%}
+  <section class="sec row-wrap" aria-labelledby="{{ hid }}"><div class="wrap">
+    <div class="sec-hd"><div><h2 id="{{ hid }}">{{ section.settings.title | default: c.title | escape }}</h2>
+      {%- if section.settings.sub != blank -%}<p class="sec-sub">{{ section.settings.sub | escape }}</p>{%- endif -%}</div>
+      <div style="display:flex;align-items:center;gap:12px">
+        <a href="{{ c.url }}">See all{% render 'icon', name: 'chev-r' %}</a>
+        <div class="row-nav"><button type="button" data-prev aria-label="Scroll {{ section.settings.title | default: c.title | escape }} back">{% render 'icon', name: 'chev-l' %}</button>
+          <button type="button" data-next aria-label="Scroll {{ section.settings.title | default: c.title | escape }} forward">{% render 'icon', name: 'chev-r' %}</button></div>
+      </div></div>
+    <div class="row">{%- for p in c.products limit: section.settings.limit -%}{% render 'product-card', product: p %}{%- endfor -%}</div>
+  </div></section>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "Product row",
+  "settings": [
+    { "type": "collection", "id": "collection", "label": "Collection" },
+    { "type": "text", "id": "title", "label": "Heading", "info": "Empty: the collection's title." },
+    { "type": "text", "id": "sub", "label": "Line under the heading" },
+    { "type": "range", "id": "limit", "label": "Products", "min": 4, "max": 20, "step": 1, "default": 12 }
+  ],
+  "presets": [{ "name": "Product row" }]
+}
+{% endschema %}

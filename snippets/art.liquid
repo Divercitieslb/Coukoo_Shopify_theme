@@ -1,0 +1,207 @@
+{%- comment -%} Written by work/export_theme_assets.py from the demo store's source. Don't edit here: edit the source and run it again. {%- endcomment -%}
+{%- comment -%}
+  One of the theme's own pictures, by name (slot), at the widths it ships in.
+  mode: 'img' (default) the <img>; 'data' the srcset as data- attributes, for a layer the script loads later;
+  'has' prints 1 when the picture exists; 'focus' prints where its product stands, as --fx/--fy for object-position.
+  sizes, alt, eager (true for a picture on the first screen).
+{%- endcomment -%}
+{%- liquid
+  assign ws = nil
+  case slot
+    when 'dept-beauty'
+      assign ws = '640,1024,1600' | split: ','
+      assign w = 2528
+      assign h = 1696
+      assign fx = '59.1%'
+      assign fy = '40.6%'
+    when 'dept-beauty-use'
+      assign ws = '640,1024,1600' | split: ','
+      assign w = 2528
+      assign h = 1696
+      assign fx = ''
+      assign fy = ''
+    when 'dept-electronics'
+      assign ws = '640,1024,1600' | split: ','
+      assign w = 2528
+      assign h = 1696
+      assign fx = '62.6%'
+      assign fy = '42.8%'
+    when 'dept-electronics-use'
+      assign ws = '640,1024,1600' | split: ','
+      assign w = 2528
+      assign h = 1696
+      assign fx = ''
+      assign fy = ''
+    when 'dept-fashion'
+      assign ws = '640,1024,1600' | split: ','
+      assign w = 2528
+      assign h = 1696
+      assign fx = '60.0%'
+      assign fy = '45.5%'
+    when 'dept-fashion-use'
+      assign ws = '640,1024,1600' | split: ','
+      assign w = 2528
+      assign h = 1696
+      assign fx = ''
+      assign fy = ''
+    when 'dept-home-kitchen'
+      assign ws = '640,1024,1600' | split: ','
+      assign w = 2528
+      assign h = 1696
+      assign fx = '62.1%'
+      assign fy = '48.6%'
+    when 'dept-home-kitchen-use'
+      assign ws = '640,1024,1600' | split: ','
+      assign w = 2528
+      assign h = 1696
+      assign fx = ''
+      assign fy = ''
+    when 'dept-kids-toys'
+      assign ws = '640,1024,1600' | split: ','
+      assign w = 2528
+      assign h = 1696
+      assign fx = '63.1%'
+      assign fy = '42.9%'
+    when 'dept-kids-toys-use'
+      assign ws = '640,1024,1600' | split: ','
+      assign w = 2528
+      assign h = 1696
+      assign fx = ''
+      assign fy = ''
+    when 'dept-office-school'
+      assign ws = '640,1024,1600' | split: ','
+      assign w = 2528
+      assign h = 1696
+      assign fx = '63.2%'
+      assign fy = '36.9%'
+    when 'dept-office-school-use'
+      assign ws = '640,1024,1600' | split: ','
+      assign w = 2528
+      assign h = 1696
+      assign fx = ''
+      assign fy = ''
+    when 'dept-sports-outdoors'
+      assign ws = '640,1024,1600' | split: ','
+      assign w = 2528
+      assign h = 1696
+      assign fx = '59.6%'
+      assign fy = '48.1%'
+    when 'dept-sports-outdoors-use'
+      assign ws = '640,1024,1600' | split: ','
+      assign w = 2528
+      assign h = 1696
+      assign fx = ''
+      assign fy = ''
+    when 'dept-tools-car'
+      assign ws = '640,1024,1600' | split: ','
+      assign w = 2528
+      assign h = 1696
+      assign fx = '52.5%'
+      assign fy = '45.1%'
+    when 'dept-tools-car-use'
+      assign ws = '640,1024,1600' | split: ','
+      assign w = 2528
+      assign h = 1696
+      assign fx = ''
+      assign fy = ''
+    when 'hero-bot'
+      assign ws = '400,700,1000' | split: ','
+      assign w = 1770
+      assign h = 1533
+      assign fx = ''
+      assign fy = ''
+    when 'hero-o-beauty'
+      assign ws = '240,400,419' | split: ','
+      assign w = 419
+      assign h = 797
+      assign fx = ''
+      assign fy = ''
+    when 'hero-o-electronics'
+      assign ws = '240,400,640' | split: ','
+      assign w = 684
+      assign h = 941
+      assign fx = ''
+      assign fy = ''
+    when 'hero-o-fashion'
+      assign ws = '240,400,640' | split: ','
+      assign w = 647
+      assign h = 339
+      assign fx = ''
+      assign fy = ''
+    when 'hero-o-home-kitchen'
+      assign ws = '240,400,594' | split: ','
+      assign w = 594
+      assign h = 788
+      assign fx = ''
+      assign fy = ''
+    when 'hero-o-kids-toys'
+      assign ws = '240,400,640' | split: ','
+      assign w = 892
+      assign h = 516
+      assign fx = ''
+      assign fy = ''
+    when 'hero-o-office-school'
+      assign ws = '240,400,640' | split: ','
+      assign w = 704
+      assign h = 810
+      assign fx = ''
+      assign fy = ''
+    when 'hero-o-sports-outdoors'
+      assign ws = '240,361' | split: ','
+      assign w = 361
+      assign h = 802
+      assign fx = ''
+      assign fy = ''
+    when 'hero-o-tools-car'
+      assign ws = '240,400,640' | split: ','
+      assign w = 650
+      assign h = 670
+      assign fx = ''
+      assign fy = ''
+    when 'hero-stage-tall'
+      assign ws = '480,828,1200' | split: ','
+      assign w = 1536
+      assign h = 2752
+      assign fx = ''
+      assign fy = ''
+    when 'hero-stage-wide'
+      assign ws = '960,1600,2400' | split: ','
+      assign w = 2752
+      assign h = 1536
+      assign fx = ''
+      assign fy = ''
+  endcase
+  assign mode = mode | default: 'img'
+  if ws != nil
+    if mode == 'has'
+      echo '1'
+    elsif mode == 'focus'
+      if fx != ''
+        echo ' style="--fx:' | append: fx | append: ';--fy:' | append: fy | append: '"'
+      endif
+    else
+      assign srcset = ''
+      for x in ws
+        assign f = slot | append: '-' | append: x | append: '.webp'
+        assign u = f | asset_url
+        assign srcset = srcset | append: u | append: ' ' | append: x | append: 'w'
+        unless forloop.last
+          assign srcset = srcset | append: ', '
+        endunless
+      endfor
+      assign mid = 1
+      if ws.size == 1
+        assign mid = 0
+      endif
+      assign f = slot | append: '-' | append: ws[mid] | append: '.webp'
+      assign src = f | asset_url
+      assign f0 = slot | append: '-' | append: ws[0] | append: '.webp'
+      assign src0 = f0 | asset_url
+    endif
+  endif
+-%}
+{%- if ws != nil and mode == 'data' -%}
+data-srcset="{{ srcset }}" data-sizes="{{ sizes }}" data-src="{{ src0 }}"
+{%- elsif ws != nil and mode == 'img' -%}
+<img src="{{ src }}" srcset="{{ srcset }}" sizes="{{ sizes }}" width="{{ w }}" height="{{ h }}" alt="{{ alt | escape }}" {% if eager %}fetchpriority="high"{% else %}loading="lazy"{% endif %} decoding="async">
+{%- endif -%}

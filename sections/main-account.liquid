@@ -1,0 +1,26 @@
+<div class="wrap acct acct-wide">
+  <div class="pg-hd"><h1>Your account</h1><a class="link" href="{{ routes.account_logout_url }}">Sign out</a></div>
+  <div class="acct-grid">
+    <div><h2>Your orders</h2>
+      {%- paginate customer.orders by 20 -%}
+        {%- if customer.orders.size > 0 -%}
+          <table class="tbl"><thead><tr><th scope="col">Order</th><th scope="col">Date</th><th scope="col">Payment</th><th scope="col">Delivery</th><th scope="col">Total</th></tr></thead><tbody>
+            {%- for o in customer.orders -%}<tr><td><a href="{{ o.customer_url }}">{{ o.name }}</a></td><td>{{ o.created_at | time_tag: format: 'date' }}</td><td>{{ o.financial_status_label }}</td><td>{{ o.fulfillment_status_label }}</td><td>{{ o.total_net_amount | money }}</td></tr>{%- endfor -%}
+          </tbody></table>
+          {% render 'pager', paginate: paginate %}
+        {%- else -%}
+          <p>You have no orders yet.</p><a class="btn btn-dark" href="{{ routes.all_products_collection_url }}">Browse all products</a>
+        {%- endif -%}
+      {%- endpaginate -%}
+    </div>
+    <div><h2>Your details</h2>
+      <p>{{ customer.name | escape }}<br>{{ customer.email | escape }}</p>
+      {%- if customer.default_address -%}{{ customer.default_address | format_address }}{%- endif -%}
+      <p><a class="btn btn-line" href="{{ routes.account_addresses_url }}">Your addresses ({{ customer.addresses_count }})</a></p>
+    </div>
+  </div>
+</div>
+
+{% schema %}
+{ "name": "Account", "settings": [] }
+{% endschema %}

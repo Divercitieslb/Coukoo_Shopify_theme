@@ -1,0 +1,57 @@
+{
+  "sections": {
+    "main": {
+      "type": "about",
+      "settings": {
+        "lead": "An online store for everyday things: electronics, home and kitchen, beauty and care, fashion, kids and toys, sports and outdoors, tools and car, office and school.",
+        "mascot": "Our mascot is a small winged robot. You find it on every page, and it flies along your cart as it fills.",
+        "features_title": "What shopping here is like"
+      },
+      "blocks": {
+        "f-search": {
+          "type": "feature",
+          "settings": {
+            "icon": "search",
+            "title": "Find it fast",
+            "text": "Search suggests products as you type, and every category has filters."
+          }
+        },
+        "f-help": {
+          "type": "feature",
+          "settings": {
+            "icon": "chat",
+            "title": "Help on WhatsApp",
+            "text": "Ask about a product, delivery or your order, before and after you buy."
+          },
+          "disabled": true
+        },
+        "f-pay": {
+          "type": "feature",
+          "settings": {
+            "icon": "cash",
+            "title": "Pay your way",
+            "text": "Cash on delivery or card."
+          },
+          "disabled": true
+        },
+        "f-save": {
+          "type": "feature",
+          "settings": {
+            "icon": "heart",
+            "title": "Save for later",
+            "text": "Tap the heart on anything to keep it, and find what you looked at again under Recently viewed."
+          }
+        }
+      },
+      "block_order": [
+        "f-search",
+        "f-help",
+        "f-pay",
+        "f-save"
+      ]
+    }
+  },
+  "order": [
+    "main"
+  ]
+}

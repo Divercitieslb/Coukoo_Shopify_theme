@@ -1,0 +1,105 @@
+[
+  {
+    "name": "theme_info",
+    "theme_name": "COUKOO LB",
+    "theme_version": "1.0.0",
+    "theme_author": "Cpeak",
+    "theme_documentation_url": "https://cpeak.net",
+    "theme_support_url": "https://cpeak.net"
+  },
+  {
+    "name": "Logo",
+    "settings": [
+      {
+        "type": "image_picker",
+        "id": "logo",
+        "label": "Logo",
+        "info": "Empty: COUKOO LB's own logo, drawn by the theme."
+      },
+      {
+        "type": "image_picker",
+        "id": "logo_on_dark",
+        "label": "Logo on the dark footer",
+        "info": "Empty: COUKOO LB's own logo in white."
+      },
+      {
+        "type": "image_picker",
+        "id": "favicon",
+        "label": "Browser tab icon",
+        "info": "Square, 96 × 96 px or larger. Empty: the robot."
+      }
+    ]
+  },
+  {
+    "name": "Store",
+    "settings": [
+      {
+        "type": "link_list",
+        "id": "main_menu",
+        "label": "Departments menu",
+        "default": "main-menu",
+        "info": "Each top-level link to a collection is a department; its sub-links are the sub-categories."
+      },
+      {
+        "type": "link_list",
+        "id": "help_menu",
+        "label": "Help links in the phone menu",
+        "default": "footer"
+      },
+      {
+        "type": "page",
+        "id": "contact_page",
+        "label": "Contact page",
+        "info": "Help and 'Questions first?' lead here. Empty: WhatsApp."
+      },
+      {
+        "type": "page",
+        "id": "wishlist_page",
+        "label": "Saved items page",
+        "info": "A page using the template page.wishlist. Empty: no Saved items."
+      },
+      {
+        "type": "text",
+        "id": "whatsapp_number",
+        "label": "WhatsApp number",
+        "info": "With the country code, e.g. +961 70 123 456. Empty: no WhatsApp button anywhere."
+      },
+      {
+        "type": "text",
+        "id": "whatsapp_greeting",
+        "label": "WhatsApp greeting",
+        "default": "Hello! Ask us about any product, delivery or your order."
+      },
+      {
+        "type": "number",
+        "id": "free_shipping_threshold",
+        "label": "Free delivery from (in the store's currency)",
+        "info": "Must match the free-shipping rate in Settings > Shipping and delivery. Empty: no free-delivery bar."
+      },
+      {
+        "type": "checkbox",
+        "id": "cash_on_delivery",
+        "label": "Show 'Cash on delivery' in the footer",
+        "default": false,
+        "info": "Only when Settings > Payments has Cash on delivery switched on."
+      },
+      {
+        "type": "collection",
+        "id": "cart_upsell_collection",
+        "label": "'Add one of these' in the cart",
+        "info": "Up to three small products from this collection."
+      }
+    ]
+  },
+  {
+    "name": "Social sharing",
+    "settings": [
+      {
+        "type": "image_picker",
+        "id": "share_image",
+        "label": "Picture when a page is shared",
+        "info": "1200 × 628 px. Pages with their own picture use it instead."
+      }
+    ]
+  }
+]

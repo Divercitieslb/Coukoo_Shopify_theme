@@ -1,0 +1,14 @@
+{
+  "current": {
+    "main_menu": "main-menu",
+    "help_menu": "footer",
+    "contact_page": "contact",
+    "wishlist_page": "saved",
+    "whatsapp_greeting": "Hello! Ask us about any product, delivery or your order.",
+    "cash_on_delivery": false,
+    "cart_upsell_collection": "under-20"
+  },
+  "presets": {
+    "Default": {}
+  }
+}

@@ -1,0 +1,30 @@
+{%- comment -%}
+  "Add one of these": up to three single-option products from the collection set in theme settings, none already in
+  the cart; while the cart is below the free-delivery threshold (or always, when there is none).
+{%- endcomment -%}
+{%- liquid
+  assign col = settings.cart_upsell_collection
+  assign goal = settings.free_shipping_threshold | times: 100
+  assign below = true
+  if goal > 0 and cart.total_price >= goal
+    assign below = false
+  endif
+  assign shown = 0
+-%}
+{%- if col != blank and cart.item_count > 0 and below -%}
+  {%- capture rows -%}
+    {%- for p in col.products limit: 24 -%}
+      {%- if shown >= 3 -%}{%- break -%}{%- endif -%}
+      {%- if p.available and p.has_only_default_variant -%}
+        {%- assign in_cart = false -%}
+        {%- for item in cart.items -%}{%- if item.product_id == p.id -%}{%- assign in_cart = true -%}{%- endif -%}{%- endfor -%}
+        {%- unless in_cart -%}
+          {%- assign shown = shown | plus: 1 -%}
+          <div class="mini">{% render 'product-media', product: p, sizes: '56px' %}<div class="mini-t">{{ p.title | escape }}<small>{{ p.price | money }}</small></div>
+            <button class="btn btn-line" type="button" data-add="{{ p.selected_or_first_available_variant.id }}" data-title="{{ p.title | escape }}" data-how="none" aria-label="Add {{ p.title | escape }}">Add</button></div>
+        {%- endunless -%}
+      {%- endif -%}
+    {%- endfor -%}
+  {%- endcapture -%}
+  {%- if shown > 0 -%}<div class="upsell"><h3>Add one of these</h3>{{ rows }}</div>{%- endif -%}
+{%- endif -%}

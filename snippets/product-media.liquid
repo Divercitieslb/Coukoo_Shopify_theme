@@ -1,0 +1,42 @@
+{%- comment -%}
+  A product's picture on porcelain (the demo's build_site.tile): its photo, or, for as long as it has none, a branded
+  stand-in with its line icon, so no slot is ever empty. product, sizes, eager, media (optional: a particular media).
+{%- endcomment -%}
+{%- liquid
+  assign m = media | default: product.featured_media
+  if m != blank
+    assign alt = m.alt | default: product.title
+  else
+    assign x = product.id | modulo: 1000003
+    assign rot = x | modulo: 41 | minus: 30
+    assign px = x | divided_by: 41 | modulo: 26 | minus: 30
+    assign py = x | divided_by: 1066 | modulo: 21 | minus: 70
+    capture ic
+      render 'icon-for', handle: product.handle, fallback: ''
+    endcapture
+    if ic == blank
+      for c in product.collections
+        capture ic
+          render 'icon-for', handle: c.handle, fallback: ''
+        endcapture
+        if ic != blank
+          break
+        endif
+      endfor
+    endif
+    if ic == blank
+      assign ic = 'bag'
+    endif
+  endif
+-%}
+{%- if m != blank -%}
+  <div class="pm">
+    {%- if eager -%}
+      {{ m.preview_image | image_url: width: 1400 | image_tag: widths: '300,400,600,800,1000,1200,1400', sizes: sizes, alt: alt, fetchpriority: 'high' }}
+    {%- else -%}
+      {{ m.preview_image | image_url: width: 1000 | image_tag: widths: '80,120,200,300,400,600,800,1000', sizes: sizes, alt: alt, loading: 'lazy' }}
+    {%- endif -%}
+  </div>
+{%- else -%}
+  <div class="pm pm-stand" style="--rot:{{ rot }}deg;--px:{{ px }}%;--py:{{ py }}%">{% render 'icon', name: ic %}</div>
+{%- endif -%}

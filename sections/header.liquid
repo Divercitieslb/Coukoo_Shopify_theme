@@ -1,0 +1,120 @@
+{%- comment -%}
+  The header (the demo's build_site.header): white, the logo in its own colours, a big search field with its own
+  button and suggestions as you type, Help, Saved and the round azure cart; from 1024 px the departments ride a navy bar,
+  each opening its mega menu (sub-categories, three picks, its picture), and "All departments" opens them all.
+  The departments are the main menu (theme settings): each top-level link to a collection, its sub-links the
+  sub-categories.
+{%- endcomment -%}
+{%- liquid
+  assign menu = linklists[settings.main_menu]
+  assign wa = settings.whatsapp_number | strip
+  assign cur = ''
+  if template.name == 'collection'
+    capture cur
+      render 'dept-of', handle: collection.handle
+    endcapture
+  elsif template.name == 'product'
+    for c in product.collections
+      capture role
+        render 'menu-role', handle: c.handle
+      endcapture
+      if role contains 'child:'
+        assign cur = role | remove: 'child:'
+        break
+      elsif role == 'top'
+        assign cur = c.handle
+      endif
+    endfor
+  endif
+-%}
+<header class="hd" id="hd">
+  <div class="wrap hd-in">
+    <button class="icon-btn hd-menu" type="button" data-open="menu" aria-controls="menu" aria-expanded="false" aria-label="Open the departments menu">{% render 'icon', name: 'menu' %}</button>
+    <a class="hd-logo" href="{{ routes.root_url }}" aria-label="{{ shop.name | escape }}, home">
+      {%- if settings.logo != blank -%}
+        {{ settings.logo | image_url: width: 480 | image_tag: alt: '', widths: '240,360,480', class: 'hd-logo-img' }}
+      {%- else -%}
+        {% render 'logo-header' %}
+      {%- endif -%}
+    </a>
+    <form class="search" id="search" role="search" action="{{ routes.search_url }}" method="get" autocomplete="off">
+      <input type="hidden" name="type" value="product">
+      <input type="hidden" name="options[prefix]" value="last">
+      <label class="vh" for="q">Search {{ shop.name | escape }}</label>
+      <div class="search-box">{% render 'icon', name: 'search' %}<input id="q" name="q" type="search" value="{{ search.terms | escape }}" placeholder="Search products" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="suggest" enterkeyhint="search">
+        <button class="search-go" type="submit">Search</button></div>
+      <div class="suggest" id="suggest" role="listbox" aria-label="Suggestions"></div>
+    </form>
+    <div class="hd-actions">
+      {%- if settings.contact_page != blank -%}
+        <a class="hd-act hd-help" href="{{ settings.contact_page.url }}">{% render 'icon', name: 'chat' %}Help</a>
+      {%- elsif wa != blank -%}
+        <button class="hd-act hd-help" type="button" data-open="wa" aria-controls="wa" aria-expanded="false">{% render 'icon', name: 'chat' %}Help</button>
+      {%- endif -%}
+      {%- if shop.customer_accounts_enabled -%}
+        <a class="hd-act hd-acct" href="{{ routes.account_url }}" aria-label="{% if customer %}Your account{% else %}Sign in{% endif %}">{% render 'icon', name: 'user' %}<span>{% if customer %}Account{% else %}Sign in{% endif %}</span></a>
+      {%- endif -%}
+      {%- if settings.wishlist_page != blank -%}
+        <a class="hd-act hd-wish" href="{{ settings.wishlist_page.url }}" aria-label="Saved items">{% render 'icon', name: 'heart' %}<span class="badge" data-wish-count></span><span>Saved</span></a>
+      {%- endif -%}
+      <a class="hd-act hd-cart icon-btn" href="{{ routes.cart_url }}" data-open="cart" aria-controls="cart" aria-expanded="false" data-cart-label aria-label="Cart, {{ cart.item_count }} item{% if cart.item_count != 1 %}s{% endif %}">{% render 'icon', name: 'cart' %}<span class="badge" data-cart-count data-n="{{ cart.item_count }}">{% if cart.item_count > 0 %}{{ cart.item_count }}{% endif %}</span></a>
+    </div>
+  </div>
+  <nav class="nav" aria-label="Departments">
+    <div class="wrap">
+      <button class="hd-cats" type="button" data-mega="all" aria-expanded="false" aria-controls="mega-all">{% render 'icon', name: 'grid' %}All departments</button>
+      <ul>
+        {%- for top in menu.links -%}
+          {%- if top.type == 'collection_link' -%}
+            <li><a href="{{ top.url }}" data-mega="{{ top.object.handle }}" aria-expanded="false" aria-controls="mega-{{ top.object.handle }}"{% if cur == top.object.handle %} aria-current="page"{% endif %}>{{ top.title | escape }}</a></li>
+          {%- else -%}
+            <li><a href="{{ top.url }}"{% if top.active %} aria-current="page"{% endif %}>{{ top.title | escape }}</a></li>
+          {%- endif -%}
+        {%- endfor -%}
+      </ul>
+    </div>
+  </nav>
+  <div class="mega mega-all" id="mega-all"><div class="wrap mega-in">
+    {%- for top in menu.links -%}
+      {%- if top.type == 'collection_link' -%}
+        <div class="mega-col">
+          <a href="{{ top.url }}" tabindex="-1" aria-hidden="true">{% render 'dept-media', collection: top.object, sizes: '320px', dept: top.object.handle %}</a>
+          <h3><a href="{{ top.url }}">{{ top.title | escape }}</a></h3>
+          {%- for child in top.links -%}<a class="s" href="{{ child.url }}">{{ child.title | escape }}</a>{%- endfor -%}
+        </div>
+      {%- endif -%}
+    {%- endfor -%}
+  </div></div>
+  {%- for top in menu.links -%}
+    {%- if top.type == 'collection_link' -%}
+      {%- assign c = top.object -%}
+      <div class="mega" id="mega-{{ c.handle }}"><div class="wrap mega-in">
+        <div class="mega-intro"><h3>{{ top.title | escape }}</h3>
+          {%- if c.description != blank -%}<p>{{ c.description | strip_html | truncate: 140 }}</p>{%- endif -%}
+          <div class="mega-subs">
+            {%- for child in top.links -%}
+              <a class="mega-sub" href="{{ child.url }}">{{ child.title | escape }}{%- if child.type == 'collection_link' and child.object.description != blank -%}<small>{{ child.object.description | strip_html | truncate: 70 }}</small>{%- endif -%}</a>
+            {%- endfor -%}
+          </div>
+        </div>
+        <div class="mega-picks"><h4>A few picks</h4>
+          {%- for p in c.products limit: 3 -%}
+            <a class="mega-pick" href="{{ p.url }}">{% render 'product-media', product: p, sizes: '200px' %}{{ p.title | escape }}<small>{% if p.price_varies %}From {% endif %}{{ p.price_min | money }}</small></a>
+          {%- endfor -%}
+        </div>
+        <a class="mega-feature" href="{{ top.url }}">{% render 'dept-media', collection: c, sizes: '460px', dept: c.handle %}<span>Shop all {{ top.title | escape }}{% render 'icon', name: 'arrow-r' %}</span></a>
+      </div></div>
+    {%- endif -%}
+  {%- endfor -%}
+</header>
+
+{% schema %}
+{
+  "name": "Header",
+  "class": "section-header",
+  "enabled_on": { "groups": ["header"] },
+  "settings": [
+    { "type": "paragraph", "content": "The departments come from the main menu set in Theme settings > Store: each top-level link to a collection is a department, its sub-links the sub-categories. The logo is in Theme settings > Logo." }
+  ]
+}
+{% endschema %}

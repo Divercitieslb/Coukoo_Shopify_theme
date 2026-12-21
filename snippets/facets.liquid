@@ -1,0 +1,103 @@
+{%- comment -%}
+  The listing tools (collection and search pages), from Shopify's storefront filters (Search & Discovery app) and
+  sort options. part: 'bar' (Filter and Sort chips, the count), 'drawers' (the filters form, a sheet on phones and a
+  sticky side column from 1024 px, and the sort sheet) or 'active' (the chosen filters, each removable).
+  filters, sort_options, sort_by, clear_url, terms (search only), count, fid (the form's id).
+  Without JavaScript the form submits as a normal GET; theme.js updates the results in place instead.
+{%- endcomment -%}
+{%- liquid
+  assign n_active = 0
+  for f in filters
+    if f.type == 'price_range'
+      if f.min_value.value != nil or f.max_value.value != nil
+        assign n_active = n_active | plus: 1
+      endif
+    else
+      assign n_active = n_active | plus: f.active_values.size
+    endif
+  endfor
+  assign sort_label = ''
+  for o in sort_options
+    if o.value == sort_by
+      assign sort_label = o.name
+    endif
+  endfor
+  if sort_label == ''
+    assign sort_label = sort_options.first.name
+  endif
+-%}
+{%- case part -%}
+{%- when 'bar' -%}
+  <div class="toolbar">
+    {%- if filters.size > 0 -%}<button class="chip t-filter" type="button" data-open="filters" aria-controls="filters" aria-expanded="false">{% render 'icon', name: 'sliders' %}Filter <span class="n" data-swap="nf">{% if n_active > 0 %}{{ n_active }}{% endif %}</span></button>{%- endif -%}
+    <button class="chip" type="button" data-open="sort" aria-controls="sort" aria-expanded="false">{% render 'icon', name: 'sort' %}<span class="vh">Sort: </span><span data-swap="sl">{{ sort_label }}</span></button>
+    <span class="count" data-swap="count">{{ count }} product{% if count != 1 %}s{% endif %}</span>
+  </div>
+{%- when 'drawers' -%}
+  <div class="drawer sheet filters" id="filters" role="dialog" aria-modal="true" aria-labelledby="filters-h" aria-hidden="true"><div class="scrim"></div>
+    <form class="panel" id="{{ fid }}" action="" method="get" data-facets>
+      {%- if terms != blank -%}<input type="hidden" name="q" value="{{ terms | escape }}"><input type="hidden" name="type" value="product"><input type="hidden" name="options[prefix]" value="last">{%- endif -%}
+      <div class="panel-hd"><h2 id="filters-h">Filters</h2><button class="icon-btn" type="button" data-close aria-label="Close filters">{% render 'icon', name: 'close' %}</button></div>
+      <div class="panel-bd" id="filter-body" data-swap="fb">
+        {%- for f in filters -%}
+          {%- case f.type -%}
+          {%- when 'price_range' -%}
+            <fieldset class="fgroup"><legend>{{ f.label | escape }}</legend>
+              <div class="frange">
+                <div class="field"><label for="{{ fid }}-min">From ({{ cart.currency.symbol }})</label>
+                  <input id="{{ fid }}-min" type="number" inputmode="decimal" min="0" step="any" name="{{ f.min_value.param_name }}"{% if f.min_value.value %} value="{{ f.min_value.value | money_without_currency | remove: ',' }}"{% endif %} placeholder="0"></div>
+                <div class="field"><label for="{{ fid }}-max">To ({{ cart.currency.symbol }})</label>
+                  <input id="{{ fid }}-max" type="number" inputmode="decimal" min="0" step="any" name="{{ f.max_value.param_name }}"{% if f.max_value.value %} value="{{ f.max_value.value | money_without_currency | remove: ',' }}"{% endif %} placeholder="{{ f.range_max | money_without_currency | remove: ',' }}"></div>
+              </div></fieldset>
+          {%- else -%}
+            {%- assign lbl = f.label | downcase -%}
+            {%- if f.presentation == 'swatch' or lbl == 'color' or lbl == 'colour' -%}
+              <fieldset class="fgroup"><legend>{{ f.label | escape }}</legend><div class="fchips">
+                {%- for v in f.values -%}
+                  {%- capture hex -%}{% render 'swatch', name: v.label %}{%- endcapture -%}
+                  {%- if v.swatch.color -%}{%- assign hex = v.swatch.color -%}{%- endif -%}
+                  <label class="chip fchip{% if v.count == 0 and v.active == false %} is-none{% endif %}"><input class="vh" type="checkbox" name="{{ v.param_name }}" value="{{ v.value }}"{% if v.active %} checked{% endif %}{% if v.count == 0 and v.active == false %} disabled{% endif %}><i class="sw" style="background:{{ hex }}"></i>{{ v.label | escape }}</label>
+                {%- endfor -%}
+              </div></fieldset>
+            {%- else -%}
+              <fieldset class="fgroup"><legend>{{ f.label | escape }}</legend>
+                {%- for v in f.values -%}
+                  <label class="fcheck{% if v.count == 0 and v.active == false %} is-none{% endif %}"><input type="checkbox" name="{{ v.param_name }}" value="{{ v.value }}"{% if v.active %} checked{% endif %}{% if v.count == 0 and v.active == false %} disabled{% endif %}>{{ v.label | escape }}<span class="n">{{ v.count }}</span></label>
+                {%- endfor -%}
+              </fieldset>
+            {%- endif -%}
+          {%- endcase -%}
+        {%- else -%}
+          <p class="fine">No filters for these products.</p>
+        {%- endfor -%}
+      </div>
+      <div class="panel-ft"><button class="btn btn-dark btn-block" type="submit" data-close-after id="show-n" data-swap="show">Show {{ count }} result{% if count != 1 %}s{% endif %}</button></div>
+    </form>
+  </div>
+  <div class="drawer sheet" id="sort" role="dialog" aria-modal="true" aria-labelledby="sort-h" aria-hidden="true"><div class="scrim"></div>
+    <div class="panel"><div class="panel-hd"><h2 id="sort-h">Sort by</h2><button class="icon-btn" type="button" data-close aria-label="Close">{% render 'icon', name: 'close' %}</button></div>
+      <div class="panel-bd sortlist">
+        {%- for o in sort_options -%}
+          <label class="fcheck"><input type="radio" name="sort_by" value="{{ o.value }}" form="{{ fid }}" data-sort{% if o.value == sort_by or forloop.first and sort_by == blank %} checked{% endif %}>{{ o.name }}</label>
+        {%- endfor -%}
+        <noscript><button class="btn btn-dark btn-block" type="submit" form="{{ fid }}">Sort</button></noscript>
+      </div></div>
+  </div>
+{%- when 'active' -%}
+  <div class="active-filters" id="active" data-swap="active">
+    {%- if n_active > 0 -%}
+      {%- for f in filters -%}
+        {%- if f.type == 'price_range' -%}
+          {%- if f.min_value.value != nil or f.max_value.value != nil -%}
+            <a class="chip is-on" href="{{ f.url_to_remove }}" aria-label="Remove the price filter">{{ f.min_value.value | default: 0 | money }}&ndash;{{ f.max_value.value | default: f.range_max | money }}{% render 'icon', name: 'close' %}</a>
+          {%- endif -%}
+        {%- else -%}
+          {%- for v in f.active_values -%}
+            <a class="chip is-on" href="{{ v.url_to_remove }}" aria-label="Remove the filter {{ f.label | escape }}: {{ v.label | escape }}">{{ v.label | escape }}{% render 'icon', name: 'close' %}</a>
+          {%- endfor -%}
+        {%- endif -%}
+      {%- endfor -%}
+      <a class="chip chip-clear" href="{{ clear_url }}">Clear all</a>
+    {%- endif -%}
+  </div>
+{%- endcase -%}

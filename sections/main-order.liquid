@@ -1,0 +1,25 @@
+<div class="wrap acct acct-wide">
+  <p><a class="link" href="{{ routes.account_url }}">Back to your account</a></p>
+  <h1>Order {{ order.name }}</h1>
+  <p class="fine">{{ order.created_at | time_tag: format: 'date_at_time' }}{% if order.cancelled %}. Cancelled: {{ order.cancel_reason_label }}{% endif %}</p>
+  <table class="tbl"><thead><tr><th scope="col">Product</th><th scope="col">Price</th><th scope="col">Quantity</th><th scope="col">Total</th></tr></thead><tbody>
+    {%- for li in order.line_items -%}
+      <tr><td>{{ li.title | link_to: li.product.url }}{% if li.fulfillment %}<br><span class="fine">Sent {{ li.fulfillment.created_at | time_tag: format: 'date' }}{% if li.fulfillment.tracking_url %}, <a href="{{ li.fulfillment.tracking_url }}">track it</a>{% endif %}</span>{% endif %}</td>
+        <td>{{ li.final_price | money }}</td><td>{{ li.quantity }}</td><td>{{ li.final_line_price | money }}</td></tr>
+    {%- endfor -%}
+  </tbody><tfoot>
+    <tr><th scope="row" colspan="3">Subtotal</th><td>{{ order.line_items_subtotal_price | money }}</td></tr>
+    {%- for d in order.cart_level_discount_applications -%}<tr><th scope="row" colspan="3">{{ d.title | escape }}</th><td>&minus;{{ d.total_allocated_amount | money }}</td></tr>{%- endfor -%}
+    {%- for s in order.shipping_methods -%}<tr><th scope="row" colspan="3">Delivery ({{ s.title | escape }})</th><td>{{ s.price | money }}</td></tr>{%- endfor -%}
+    {%- for t in order.tax_lines -%}<tr><th scope="row" colspan="3">{{ t.title }} ({{ t.rate_percentage }}%)</th><td>{{ t.price | money }}</td></tr>{%- endfor -%}
+    <tr><th scope="row" colspan="3">Total</th><td><b>{{ order.total_net_amount | money_with_currency }}</b></td></tr>
+  </tfoot></table>
+  <div class="acct-grid">
+    <div><h2>Payment</h2><p>{{ order.financial_status_label }}</p>{{ order.billing_address | format_address }}</div>
+    <div><h2>Delivery</h2><p>{{ order.fulfillment_status_label }}</p>{{ order.shipping_address | format_address }}</div>
+  </div>
+</div>
+
+{% schema %}
+{ "name": "Order", "settings": [] }
+{% endschema %}

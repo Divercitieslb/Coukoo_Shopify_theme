@@ -1,0 +1,4 @@
+{%- comment -%} A product's price on a card: "From" when its variants differ; the compare-at price struck through when higher; "Sold out". product. {%- endcomment -%}
+{%- if product.price_varies -%}From&nbsp;{%- endif -%}{{ product.price_min | money }}
+{%- if product.compare_at_price_min > product.price_min -%} <s class="was">{{ product.compare_at_price_min | money }}</s>{%- endif -%}
+{%- unless product.available -%} <span class="sold">Sold out</span>{%- endunless -%}

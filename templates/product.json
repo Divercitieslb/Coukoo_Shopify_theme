@@ -1,0 +1,86 @@
+{
+  "sections": {
+    "main": {
+      "type": "main-product",
+      "settings": {},
+      "blocks": {
+        "perk-delivery": {
+          "type": "perk",
+          "settings": {
+            "icon": "truck",
+            "title": "Delivery in 1–3 working days,",
+            "text": "free over $50"
+          },
+          "disabled": true
+        },
+        "perk-cod": {
+          "type": "perk",
+          "settings": {
+            "icon": "cash",
+            "title": "Cash on delivery,",
+            "text": "or pay by card"
+          },
+          "disabled": true
+        },
+        "perk-returns": {
+          "type": "perk",
+          "settings": {
+            "icon": "return",
+            "title": "Returns within 7 days",
+            "text": "of delivery"
+          },
+          "disabled": true
+        },
+        "acc-delivery": {
+          "type": "collapsible",
+          "settings": {
+            "heading": "Delivery and returns",
+            "content": "<p><b>Delivery:</b> 1–3 working days, $4 an order, free over $50. Express: $8.</p><p><b>Returns:</b> within 7 days of delivery, unused and in the original packaging.</p><p><b>Payment:</b> cash on delivery, Visa or Mastercard.</p>"
+          },
+          "disabled": true
+        },
+        "acc-questions": {
+          "type": "collapsible",
+          "settings": {
+            "heading": "Questions",
+            "content": "<p><b>How do I pay?</b><br>Cash on delivery or by card at checkout.</p><p><b>Can I ask a question before I order?</b><br>Yes. Tap “Ask us on WhatsApp” above and we answer there.</p>"
+          },
+          "disabled": true
+        }
+      },
+      "block_order": [
+        "perk-delivery",
+        "perk-cod",
+        "perk-returns",
+        "acc-delivery",
+        "acc-questions"
+      ]
+    },
+    "pairs": {
+      "type": "product-recommendations",
+      "settings": {
+        "intent": "complementary",
+        "title_pairs": "Pairs well with",
+        "limit": 2
+      }
+    },
+    "more": {
+      "type": "product-recommendations",
+      "settings": {
+        "intent": "related",
+        "title_more": "More in [category]",
+        "limit": 10
+      }
+    },
+    "recent": {
+      "type": "recently-viewed",
+      "settings": {}
+    }
+  },
+  "order": [
+    "main",
+    "pairs",
+    "more",
+    "recent"
+  ]
+}

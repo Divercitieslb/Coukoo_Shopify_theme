@@ -1,0 +1,22 @@
+<div class="wrap nf"><svg class="bot" viewBox="0 0 64 64" aria-hidden="true"><use href="#bot-mini"/></svg>
+  <h1>{{ section.settings.title | escape }}</h1><p>{{ section.settings.text | escape }}</p>
+  {% render 'ask-line', lead: "Can't find it?", cls: 'nf-ask' %}
+  <p style="margin-top:20px;display:flex;flex-wrap:wrap;gap:10px;justify-content:center">
+    <button class="btn btn-dark" type="button" data-focus-search>{% render 'icon', name: 'search' %}Search the store</button>
+    <a class="btn btn-line" href="{{ routes.root_url }}">Go to the home page</a></p>
+  <div class="subcats nf-cats">
+    {%- for top in linklists[settings.main_menu].links -%}
+      {%- if top.type == 'collection_link' -%}{%- capture ic -%}{% render 'icon-for', handle: top.object.handle, fallback: 'grid' %}{%- endcapture -%}<a class="chip" href="{{ top.url }}">{% render 'icon', name: ic %}{{ top.title | escape }}</a>{%- endif -%}
+    {%- endfor -%}
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "Page not found",
+  "settings": [
+    { "type": "text", "id": "title", "label": "Heading", "default": "This page flew off" },
+    { "type": "textarea", "id": "text", "label": "Text", "default": "The address may be mistyped, or the product is gone. Search for it, or start from a category." }
+  ]
+}
+{% endschema %}

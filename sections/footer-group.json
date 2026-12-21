@@ -1,0 +1,23 @@
+{
+  "type": "footer",
+  "name": "Footer group",
+  "sections": {
+    "footer": {
+      "type": "footer",
+      "blocks": {
+        "shop": { "type": "menu", "settings": { "heading": "Shop", "menu": "main-menu" } },
+        "help": { "type": "menu", "settings": { "heading": "Help", "menu": "help" } },
+        "about": { "type": "menu", "settings": { "heading": "COUKOO LB", "menu": "footer" } }
+      },
+      "block_order": ["shop", "help", "about"],
+      "settings": {
+        "blurb": "An online store for everyday things.",
+        "show_payment": true,
+        "show_policies": true,
+        "show_newsletter": false,
+        "newsletter_label": "News and offers by email"
+      }
+    }
+  },
+  "order": ["footer"]
+}

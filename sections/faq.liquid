@@ -1,0 +1,48 @@
+{%- comment -%} Questions and answers: groups (a heading block) of questions (question blocks), with their structured data. {%- endcomment -%}
+<div class="wrap">
+  {% render 'crumbs', current: page.title %}
+  <article class="page">
+    <h1>{{ page.title | escape }}</h1>
+    {%- if section.settings.lead != blank -%}<p class="lead">{{ section.settings.lead | escape }}</p>{%- endif -%}
+    {% render 'ask-line', lead: 'Something else?' %}
+    {%- if page.content != blank -%}<div class="rte">{{ page.content }}</div>{%- endif -%}
+    {%- comment -%} Each group heading gathers the questions that follow it; questions before the first heading stand on their own. {%- endcomment -%}
+    {%- capture lead_qs -%}
+      {%- for block in section.blocks -%}
+        {%- if block.type == 'group' -%}{%- break -%}{%- endif -%}
+        <details {{ block.shopify_attributes }}><summary>{{ block.settings.question | escape }}{% render 'icon', name: 'chev-d' %}</summary><div class="acc-body rte">{{ block.settings.answer }}</div></details>
+      {%- endfor -%}
+    {%- endcapture -%}
+    {%- if lead_qs != blank -%}<div class="faq-group"><div class="acc">{{ lead_qs }}</div></div>{%- endif -%}
+    {%- for g in section.blocks -%}
+      {%- if g.type == 'group' -%}
+        {%- capture qs -%}
+          {%- for block in section.blocks offset: forloop.index -%}
+            {%- if block.type == 'group' -%}{%- break -%}{%- endif -%}
+            <details {{ block.shopify_attributes }}><summary>{{ block.settings.question | escape }}{% render 'icon', name: 'chev-d' %}</summary><div class="acc-body rte">{{ block.settings.answer }}</div></details>
+          {%- endfor -%}
+        {%- endcapture -%}
+        <div class="faq-group" {{ g.shopify_attributes }}><h2>{{ g.settings.title | escape }}</h2><div class="acc">{{ qs }}</div></div>
+      {%- endif -%}
+    {%- endfor -%}
+  </article>
+</div>
+{%- assign qs = section.blocks | where: 'type', 'question' -%}
+{%- if qs.size > 0 -%}
+<script type="application/ld+json">
+  {"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{%- for block in qs -%}{"@type":"Question","name":{{ block.settings.question | json }},"acceptedAnswer":{"@type":"Answer","text":{{ block.settings.answer | strip_html | json }}}}{% unless forloop.last %},{% endunless %}{%- endfor -%}]}
+</script>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "Questions and answers",
+  "settings": [ { "type": "text", "id": "lead", "label": "Line under the heading", "default": "Short answers about ordering, delivery, payment and returns." } ],
+  "blocks": [
+    { "type": "group", "name": "Group heading", "settings": [ { "type": "text", "id": "title", "label": "Heading", "default": "Ordering" } ] },
+    { "type": "question", "name": "Question", "settings": [
+      { "type": "text", "id": "question", "label": "Question" },
+      { "type": "richtext", "id": "answer", "label": "Answer" } ] }
+  ]
+}
+{% endschema %}

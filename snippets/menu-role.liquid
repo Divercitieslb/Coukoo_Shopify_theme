@@ -1,0 +1,21 @@
+{%- comment -%}
+  Where a collection sits in the main menu: "top" (a department), "child:<department handle>" (a sub-category), or
+  nothing. handle.
+{%- endcomment -%}
+{%- liquid
+  assign role = ''
+  assign menu = linklists[settings.main_menu]
+  for top in menu.links
+    if top.type == 'collection_link'
+      if top.object.handle == handle
+        assign role = 'top'
+      endif
+      for child in top.links
+        if child.type == 'collection_link' and child.object.handle == handle
+          assign role = 'child:' | append: top.object.handle
+        endif
+      endfor
+    endif
+  endfor
+  echo role
+-%}

@@ -1,0 +1,18 @@
+{%- comment -%}
+  The department a collection belongs to: the main menu's top-level collection whose sub-links hold it, or the
+  collection itself. Prints its handle. Sub-categories use their department's picture, icon and sub-category chips.
+{%- endcomment -%}
+{%- liquid
+  assign found = handle
+  assign menu = linklists[settings.main_menu]
+  for top in menu.links
+    if top.type == 'collection_link'
+      for child in top.links
+        if child.type == 'collection_link' and child.object.handle == handle
+          assign found = top.object.handle
+        endif
+      endfor
+    endif
+  endfor
+  echo found
+-%}

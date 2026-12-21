@@ -1,0 +1,46 @@
+{%- comment -%} Search results: products only, with the same filters and sort as a collection. {%- endcomment -%}
+{%- liquid
+  assign fid = 'facets-' | append: section.id
+  assign sort_by = search.sort_by | default: search.default_sort_by
+  assign q = search.terms | url_encode
+  assign clear_url = routes.search_url | append: '?type=product&options%5Bprefix%5D=last&q=' | append: q
+-%}
+<div class="wrap">
+  {% render 'crumbs', current: 'Search' %}
+  <div class="pg-hd"><h1 id="search-title">{% if search.performed %}Results for &ldquo;{{ search.terms | escape }}&rdquo;{% else %}Search{% endif %}</h1>
+    {% render 'ask-line', lead: "Can't find it?" %}</div>
+  {%- unless search.performed -%}
+    <form class="search search-page" action="{{ routes.search_url }}" method="get" role="search">
+      <input type="hidden" name="type" value="product"><input type="hidden" name="options[prefix]" value="last">
+      <label class="vh" for="q2">Search</label>
+      <div class="search-box">{% render 'icon', name: 'search' %}<input id="q2" name="q" type="search" placeholder="Search products"><button class="search-go" type="submit">Search</button></div>
+    </form>
+  {%- endunless -%}
+</div>
+{%- if search.performed -%}
+{%- paginate search.results by 24 -%}
+<div class="wrap" data-listing="{{ section.id }}">
+  {% render 'facets', part: 'bar', filters: search.filters, sort_options: search.sort_options, sort_by: sort_by, count: search.results_count, fid: fid %}
+  <div class="layout">
+    {% render 'facets', part: 'drawers', filters: search.filters, sort_options: search.sort_options, sort_by: sort_by, count: search.results_count, terms: search.terms, fid: fid %}
+    <div>
+      {% render 'facets', part: 'active', filters: search.filters, sort_options: search.sort_options, sort_by: sort_by, clear_url: clear_url, fid: fid %}
+      <h2 class="vh">Results</h2>
+      <div class="grid" id="grid" data-swap="grid">
+        {%- for item in search.results -%}
+          {%- if item.object_type == 'product' -%}{% render 'product-card', product: item %}{%- endif -%}
+        {%- else -%}
+          <div class="empty" style="grid-column:1/-1"><svg class="bot" viewBox="0 0 64 64" aria-hidden="true"><use href="#bot-mini"/></svg><h3>No products match &ldquo;{{ search.terms | escape }}&rdquo;</h3>
+            <p>Check the spelling, try a shorter word, or browse a department.</p><a class="btn btn-dark" href="{{ routes.all_products_collection_url }}">Browse all products</a></div>
+        {%- endfor -%}
+      </div>
+      {% render 'pager', paginate: paginate %}
+    </div>
+  </div>
+</div>
+{%- endpaginate -%}
+{%- endif -%}
+
+{% schema %}
+{ "name": "Search results", "settings": [] }
+{% endschema %}

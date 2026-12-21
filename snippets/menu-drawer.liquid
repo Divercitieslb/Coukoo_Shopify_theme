@@ -1,0 +1,38 @@
+{%- comment -%}
+  Phones and tablets: the departments as an accordion (the main menu: each department and its sub-categories), then
+  shortcuts and the help menu (theme settings). Outside the header, so the header's tuck never moves it.
+{%- endcomment -%}
+{%- assign menu = linklists[settings.main_menu] -%}
+<div class="drawer" id="menu" role="dialog" aria-modal="true" aria-labelledby="menu-h" aria-hidden="true"><div class="scrim"></div>
+  <div class="panel panel-l">
+    <div class="panel-hd menu-hd"><h2 id="menu-h" class="vh">Departments</h2>
+      {%- if settings.logo != blank -%}{{ settings.logo | image_url: width: 300 | image_tag: alt: shop.name, class: 'wm', style: 'height:34px;width:auto' }}{%- else -%}{% render 'logo-menu' %}{%- endif -%}
+      <button class="icon-btn" type="button" data-close aria-label="Close the menu">{% render 'icon', name: 'close' %}</button>
+    </div>
+    <div class="panel-bd">
+      {%- for top in menu.links -%}
+        {%- capture pic -%}{%- if top.type == 'collection_link' -%}{% render 'dept-media', collection: top.object, sizes: '48px', dept: top.object.handle %}{%- endif -%}{%- endcapture -%}
+        {%- if top.links.size > 0 -%}
+          <div class="acc-item">
+            <button class="acc-btn" type="button" aria-expanded="false" aria-controls="m-{{ forloop.index }}">{{ pic }}{{ top.title | escape }}{% render 'icon', name: 'chev-d', class: 'ic chev' %}</button>
+            <div class="acc-list" id="m-{{ forloop.index }}" hidden>
+              <a class="all" href="{{ top.url }}">Shop all {{ top.title | escape }}</a>
+              {%- for child in top.links -%}<a href="{{ child.url }}">{{ child.title | escape }}</a>{%- endfor -%}
+            </div>
+          </div>
+        {%- else -%}
+          <div class="acc-item"><a class="acc-btn" href="{{ top.url }}" style="text-decoration:none">{{ pic }}{{ top.title | escape }}</a></div>
+        {%- endif -%}
+      {%- endfor -%}
+      <div class="menu-links">
+        <a href="{{ routes.all_products_collection_url }}">{% render 'icon', name: 'grid' %}All products</a>
+        {%- if settings.wishlist_page != blank -%}<a href="{{ settings.wishlist_page.url }}">{% render 'icon', name: 'heart' %}Saved items</a>{%- endif -%}
+        {%- if shop.customer_accounts_enabled -%}<a href="{{ routes.account_url }}">{% render 'icon', name: 'user' %}{% if customer %}Your account{% else %}Sign in{% endif %}</a>{%- endif -%}
+        {%- for link in linklists[settings.help_menu].links -%}
+          {%- capture li -%}{% render 'link-icon', link: link %}{%- endcapture -%}
+          <a href="{{ link.url }}">{% render 'icon', name: li %}{{ link.title | escape }}</a>
+        {%- endfor -%}
+      </div>
+    </div>
+  </div>
+</div>

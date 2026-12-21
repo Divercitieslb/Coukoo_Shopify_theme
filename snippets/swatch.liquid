@@ -1,0 +1,29 @@
+{%- comment -%} Written by work/export_theme_assets.py from the demo store's source. Don't edit here: edit the source and run it again. {%- endcomment -%}
+{%- comment -%} A colour's swatch by its name (an option value). Shopify's own swatch, when the value has one, comes first. {%- endcomment -%}
+{%- liquid
+  assign k = name | downcase
+  case k
+  when 'beige'
+    echo '#D9C7A7'
+  when 'black'
+    echo '#1D1D22'
+  when 'blue'
+    echo '#2F6FDB'
+  when 'green'
+    echo '#3A9D5D'
+  when 'grey'
+    echo '#9AA3AF'
+  when 'navy'
+    echo '#1B2A55'
+  when 'pink'
+    echo '#F2A7C3'
+  when 'red'
+    echo '#D93A3A'
+  when 'silver'
+    echo '#C7CDD6'
+  when 'white'
+    echo '#FFFFFF'
+  else
+    echo '#C3CCDA'
+  endcase
+-%}

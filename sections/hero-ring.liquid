@@ -1,0 +1,130 @@
+{%- comment -%}
+  The home page's hero (the demo's build_site.hero_orbit): the logo's winged robot at the centre of a ring of the
+  departments' products, on a stage of light, with "One cart / for everything." beside it. theme.js sets it turning,
+  the page's one orchestrated moment: the robot appears, the products glide out of it into the ring, which turns once
+  a minute and comes to rest under the mouse or keyboard focus (each product links to its department and shows its
+  name). Without JavaScript, or with reduced motion, it stands still in the same arrangement.
+  Blocks: "Department" (a product picture in the ring) and "Promise" (the strip of promises under the hero).
+{%- endcomment -%}
+{%- liquid
+  assign n = 0
+  for block in section.blocks
+    if block.type == 'department' and block.settings.collection != blank
+      if block.settings.image != blank
+        assign n = n | plus: 1
+      else
+        assign slot = 'hero-o-' | append: block.settings.collection.handle
+        capture has
+          render 'art', slot: slot, mode: 'has'
+        endcapture
+        if has == '1'
+          assign n = n | plus: 1
+        endif
+      endif
+    endif
+  endfor
+  if n > 12
+    assign n = 12
+  endif
+  assign ring_sizes = '(min-width:1640px) 208px, (min-width:768px) 13vw, (max-height:740px) 21vw, 27vw'
+  assign promises = section.blocks | where: 'type', 'promise'
+  assign hid = 'hero-h-' | append: section.id
+-%}
+<section class="hero" aria-labelledby="{{ hid }}">
+  <div class="wrap hero-in"><div class="hero-copy">
+    <h1 id="{{ hid }}"><span class="ln"><span>{{ section.settings.line1 | escape }}</span></span>{%- if section.settings.line2 != blank -%}<span class="ln"><span>{{ section.settings.line2 | escape }}</span></span>{%- endif -%}</h1>
+    {%- if section.settings.sub != blank -%}<p class="hero-sub">{{ section.settings.sub | escape }}</p>{%- endif -%}
+    <div class="hero-cta">
+      {%- if section.settings.label1 != blank -%}<a class="btn btn-buy" href="{{ section.settings.link1 | default: routes.all_products_collection_url }}">{{ section.settings.label1 | escape }}</a>{%- endif -%}
+      {%- if section.settings.label2 != blank -%}<a class="btn btn-ghost-dark" href="{{ section.settings.link2 | default: '#depts' }}">{{ section.settings.label2 | escape }}</a>{%- endif -%}
+    </div>
+    {% render 'ask-line', cls: 'hero-help' %}
+  </div></div>
+  <div class="ho ho-photo" data-orbit>
+    <div class="ho-stage"><picture>
+      {%- capture wide -%}{% render 'art', slot: 'hero-stage-wide', mode: 'data', sizes: '100vw' %}{%- endcapture -%}
+      {%- assign wide_srcset = wide | split: 'data-srcset="' | last | split: '"' | first -%}
+      <source media="(min-width:768px)" srcset="{{ wide_srcset }}" sizes="100vw" width="2752" height="1536">
+      {% render 'art', slot: 'hero-stage-tall', sizes: '100vw', eager: true %}
+    </picture></div>
+    {%- if n >= 4 -%}
+      <nav class="ho-ring" aria-label="Departments"><ul>
+        {%- assign i = 0 -%}
+        {%- for block in section.blocks -%}
+          {%- if block.type == 'department' and block.settings.collection != blank and i < n -%}
+            {%- assign c = block.settings.collection -%}
+            {%- assign slot = 'hero-o-' | append: c.handle -%}
+            {%- capture pic -%}
+              {%- if block.settings.image != blank -%}
+                {{ block.settings.image | image_url: width: 640 | image_tag: widths: '240,400,640', sizes: ring_sizes, alt: '', loading: 'lazy' }}
+              {%- else -%}
+                {% render 'art', slot: slot, sizes: ring_sizes %}
+              {%- endif -%}
+            {%- endcapture -%}
+            {%- if pic != blank -%}
+              <li class="ho-o" style="{% render 'ring-pos', n: n, i: i %}" {{ block.shopify_attributes }}>
+                <a href="{{ c.url }}"><span class="ho-i">{{ pic }}</span><span class="ho-l">{{ block.settings.label | default: c.title | escape }}</span></a></li>
+              {%- assign i = i | plus: 1 -%}
+            {%- endif -%}
+          {%- endif -%}
+        {%- endfor -%}
+      </ul></nav>
+    {%- endif -%}
+    <div class="ho-bot"><div class="ho-bi">
+      {%- if section.settings.robot != blank -%}
+        {{ section.settings.robot | image_url: width: 1000 | image_tag: widths: '400,700,1000', sizes: '(min-width:1024px) 380px, 46vw', alt: '', fetchpriority: 'high' }}
+      {%- else -%}
+        {% render 'art', slot: 'hero-bot', sizes: '(min-width:1024px) 380px, 46vw', eager: true %}
+      {%- endif -%}
+    </div></div>
+  </div>
+  {%- if promises.size > 0 -%}
+    <ul class="hero-trust" aria-label="Shopping with {{ shop.name | escape }}">
+      {%- for block in promises -%}
+        <li {{ block.shopify_attributes }}>{% render 'icon', name: block.settings.icon %}<div><b>{{ block.settings.title | escape }}</b>{%- if block.settings.text != blank -%}<small>{{ block.settings.text | escape }}</small>{%- endif -%}</div></li>
+      {%- endfor -%}
+    </ul>
+  {%- endif -%}
+</section>
+
+{% schema %}
+{
+  "name": "Hero: the ring",
+  "settings": [
+    { "type": "text", "id": "line1", "label": "Headline, first line", "default": "One cart" },
+    { "type": "text", "id": "line2", "label": "Headline, second line", "default": "for everything." },
+    { "type": "textarea", "id": "sub", "label": "Line under the headline", "default": "Electronics, home and kitchen, beauty, fashion and more, from one store." },
+    { "type": "text", "id": "label1", "label": "First button", "default": "Shop all products" },
+    { "type": "url", "id": "link1", "label": "First button's link", "info": "Empty: all products." },
+    { "type": "text", "id": "label2", "label": "Second button", "default": "Shop by department" },
+    { "type": "url", "id": "link2", "label": "Second button's link", "info": "Empty: the departments further down the page." },
+    { "type": "image_picker", "id": "robot", "label": "Picture at the centre", "info": "Empty: COUKOO's winged robot." }
+  ],
+  "blocks": [
+    {
+      "type": "department",
+      "name": "Department in the ring",
+      "settings": [
+        { "type": "collection", "id": "collection", "label": "Department" },
+        { "type": "text", "id": "label", "label": "Name shown on hover", "info": "Empty: the collection's title." },
+        { "type": "image_picker", "id": "image", "label": "Product picture", "info": "A product cut out on a transparent background (PNG or WebP). Empty: the theme's own picture for this department, when it has one." }
+      ]
+    },
+    {
+      "type": "promise",
+      "name": "Promise",
+      "settings": [
+        { "type": "paragraph", "content": "Only promise what the store really does: switch a promise on once its terms are confirmed and set in Shopify (shipping rates, payment methods, policies)." },
+        { "type": "select", "id": "icon", "label": "Icon", "default": "truck", "options": [
+          { "value": "truck", "label": "Delivery" }, { "value": "cash", "label": "Cash" }, { "value": "card", "label": "Card" },
+          { "value": "return", "label": "Returns" }, { "value": "chat", "label": "Chat" }, { "value": "shield", "label": "Shield" },
+          { "value": "clock", "label": "Clock" }, { "value": "tag", "label": "Price tag" }, { "value": "info", "label": "Info" } ] },
+        { "type": "text", "id": "title", "label": "Promise" },
+        { "type": "text", "id": "text", "label": "Detail" }
+      ]
+    }
+  ],
+  "max_blocks": 16,
+  "presets": [{ "name": "Hero: the ring" }]
+}
+{% endschema %}

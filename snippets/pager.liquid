@@ -1,0 +1,14 @@
+{%- comment -%} Page links under a listing (24 to a page). paginate. {%- endcomment -%}
+<div data-swap="pager">
+{%- if paginate.pages > 1 -%}
+  <nav class="pager" aria-label="Pages">
+    {%- if paginate.previous -%}<a class="chip" href="{{ paginate.previous.url }}" rel="prev">{% render 'icon', name: 'chev-l' %}Previous</a>{%- endif -%}
+    {%- for part in paginate.parts -%}
+      {%- if part.is_link -%}<a class="pg" href="{{ part.url }}">{{ part.title }}</a>
+      {%- elsif part.title == paginate.current_page -%}<span class="pg is-on" aria-current="page">{{ part.title }}</span>
+      {%- else -%}<span class="pg pg-gap">{{ part.title }}</span>{%- endif -%}
+    {%- endfor -%}
+    {%- if paginate.next -%}<a class="chip" href="{{ paginate.next.url }}" rel="next">Next{% render 'icon', name: 'chev-r' %}</a>{%- endif -%}
+  </nav>
+{%- endif -%}
+</div>

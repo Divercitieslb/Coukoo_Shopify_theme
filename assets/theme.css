@@ -1,0 +1,115 @@
+/* COUKOO LB on Shopify: the few rules the store needs on top of coukoo.css (the demo store's own stylesheet, copied
+   as it is). No preview bar on the real store; the header group sticks as one; and the pieces only a real store has:
+   page links, sold out and compare-at prices, price filters, form messages, accounts, blog, password and gift card. */
+:root{--bar:0px}
+@media (min-width:640px){:root{--bar:0px}}
+
+/* Shopify wraps the header in its section group: that wrapper sticks, the header inside it doesn't need to. */
+.shopify-section-group-header-group{position:sticky;top:0;z-index:50}
+.hd{position:relative;top:auto}
+.hd-logo-img{height:36px;width:auto;display:block}
+.ft-logo-img{height:56px;width:auto}
+
+/* Prices */
+.price s.was,.li-price s.was,s.was{color:var(--muted);font-weight:500;font-size:.88em;margin-left:4px}
+.price .sold{display:inline-block;margin-left:6px;padding:2px 8px;border-radius:999px;background:var(--paper);color:var(--muted);font-size:12.5px;font-weight:600}
+.btn[disabled]{opacity:.45;cursor:not-allowed;transform:none}
+
+/* Listing: page links, the price filter, unavailable values, Clear all */
+.pager{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;align-items:center;margin:32px 0 8px}
+.pager .pg{display:inline-flex;align-items:center;justify-content:center;min-width:44px;min-height:44px;border-radius:999px;font-weight:600;color:var(--ink);text-decoration:none}
+.pager a.pg:hover{background:var(--paper)}
+.pager .pg.is-on{background:var(--ink);color:#fff}
+.pager .pg-gap{min-width:24px;color:var(--muted)}
+.frange{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.frange .field{margin:0}
+.fcheck.is-none,.fchip.is-none{opacity:.45}
+.fchip{cursor:pointer}
+.fchip:has(input:checked){background:var(--ink);border-color:var(--ink);color:#fff}
+.fchip:has(input:focus-visible){outline:3px solid var(--azure);outline-offset:2px}
+.chip-clear{border-style:dashed}
+.active-filters:empty{display:none}
+.is-loading [data-swap="grid"]{opacity:.5;transition:opacity .2s}
+.dept-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;padding-bottom:48px}
+.dept-grid .dtile{aspect-ratio:1}
+@media (min-width:1024px){.dept-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}}
+.search-page{max-width:640px;margin:8px 0 48px}
+
+/* Product: video, form message */
+.pm-video video,.pm-video iframe{display:block;width:100%;height:100%;aspect-ratio:1;object-fit:contain;border:0;background:var(--porcelain)}
+.form-err,.ft-news-err{color:var(--err);font-weight:500;font-size:14px;margin-top:10px}
+.rte p+p,.rte p+ul,.rte ul+p{margin-top:10px}
+.rte ul{padding-left:1.2em}
+.rte a{color:var(--royal);font-weight:600}
+.rte img{max-width:100%;height:auto;border-radius:var(--r-img)}
+
+/* Notices */
+.notice-err{background:#FDECEA;color:var(--err)}
+.notice-err .ic{color:var(--err)}
+[data-confirm]{cursor:pointer}
+
+/* Cart note */
+.cart-note{margin-top:18px}
+
+/* Footer: payment icons, the country and language selectors, the email sign-up */
+.pay-card{display:inline-flex;padding:0;background:none}
+.pay-ic{width:42px;height:28px;display:block}
+.ft-loc{display:flex;flex-wrap:wrap;gap:8px}
+.ft-loc select{min-height:44px;padding:0 12px;border-radius:12px;border:1px solid var(--dark-line);background:transparent;color:#fff;font:inherit;font-size:14px}
+.ft-loc option{color:var(--ink)}
+.ft-news{margin-top:20px;max-width:420px}
+.ft-news label{display:block;font-weight:600;margin-bottom:8px}
+.ft-news-row{display:flex;gap:8px}
+.ft-news-row input{flex:1;min-height:48px;padding:0 14px;border-radius:12px;border:1px solid var(--dark-line);background:rgba(255,255,255,.06);color:#fff;font:inherit}
+.ft-news-row input::placeholder{color:var(--on-dark)}
+.ft-news-ok{color:#9BE3C0;margin-top:10px}
+.ft-news-err{color:#FFB4A8}
+
+/* Accounts */
+.acct{max-width:520px;padding:24px var(--gut) 64px}
+.acct-wide{max-width:var(--wrap)}
+.acct h1{font-size:clamp(30px,4vw,44px);font-stretch:112%;margin:8px 0 18px}
+.acct h2{font-size:20px;margin:28px 0 12px}
+.acct-recover{display:none;margin-top:24px}
+.acct-recover:target{display:block}
+.acct-grid{display:grid;gap:24px}
+@media (min-width:900px){.acct-grid{grid-template-columns:2fr 1fr}}
+.acct .two{display:grid;gap:0 12px}
+@media (min-width:640px){.acct .two{grid-template-columns:1fr 1fr}}
+.field select{width:100%;min-height:52px;padding:12px 16px;border:1px solid var(--line-2);border-radius:var(--r-field);background:#fff;font:inherit;font-size:16px;color:var(--ink)}
+.tbl{width:100%;border-collapse:collapse;font-size:14.5px}
+.tbl th,.tbl td{padding:10px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+.tbl thead th{color:var(--muted);font-weight:500}
+@media (max-width:639px){.tbl thead{display:none}.tbl tr{display:grid;grid-template-columns:1fr 1fr;padding:8px 0;border-bottom:1px solid var(--line)}.tbl td,.tbl th{border:0;padding:4px 0}}
+.addr{padding:18px;border:1px solid var(--line);border-radius:18px;display:grid;gap:10px;align-content:start}
+.addr details summary{cursor:pointer;min-height:44px;display:inline-flex;align-items:center}
+.addr-del{margin:0}
+
+/* Blog */
+.posts{display:grid;gap:22px;padding-bottom:48px}
+@media (min-width:640px){.posts{grid-template-columns:repeat(2,1fr)}}
+@media (min-width:1024px){.posts{grid-template-columns:repeat(3,1fr)}}
+.post-card a{color:var(--ink);text-decoration:none}
+.post-card img{width:100%;height:auto;aspect-ratio:3/2;object-fit:cover;border-radius:var(--r-img)}
+.post-card h2{font-size:21px;margin:12px 0 4px}
+.post-img{width:100%;height:auto;border-radius:var(--r-img);margin:16px 0}
+
+/* Password page and gift card */
+.pw-body,.gc-body{padding:0;min-height:100vh;background:linear-gradient(160deg,var(--stage-hi),var(--stage-mid) 72%);color:#fff;display:grid;place-items:center}
+.pw-in,.gc{max-width:520px;margin:0 auto;padding:48px 24px;text-align:center}
+.pw-in svg,.gc svg{width:160px;height:auto;margin:0 auto 18px;display:block}
+.pw-logo{max-width:200px;height:auto;margin:0 auto 18px}
+.pw-in h1,.gc h1{font-size:clamp(34px,6vw,56px);font-stretch:115%;line-height:1}
+.pw-in p{color:#E3EAF6;margin-top:12px}
+.pw-form{margin-top:28px;text-align:left;background:#fff;color:var(--ink);border-radius:var(--r-panel);padding:18px 20px}
+.pw-form summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center}
+.gc-amount{font-size:clamp(40px,8vw,64px);font-weight:700;margin:12px 0}
+.gc-amount small{display:block;font-size:16px;font-weight:500;color:#E3EAF6}
+.gc .fine{color:#E3EAF6}
+.gc-code input{width:100%;max-width:340px;min-height:56px;text-align:center;font:inherit;font-size:22px;letter-spacing:.08em;border:0;border-radius:var(--r-field);color:var(--ink)}
+.gc .btn-line{border-color:#fff;color:#fff}
+@media print{.gc-body{background:#fff;color:#000}.gc .btn{display:none}}
+
+/* States theme.js sets: an option value with no variant in stock, a cart line while it updates */
+.ov.is-out span{text-decoration:line-through;opacity:.55}
+.line-item.is-busy{opacity:.5;pointer-events:none;transition:opacity .2s}

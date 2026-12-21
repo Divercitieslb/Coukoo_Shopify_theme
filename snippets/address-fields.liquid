@@ -1,0 +1,14 @@
+{%- comment -%} The fields of a customer address form. form, id. {%- endcomment -%}
+<div class="two">
+  <div class="field"><label for="a-first-{{ id }}">First name</label><input id="a-first-{{ id }}" type="text" name="address[first_name]" value="{{ form.first_name }}" autocomplete="given-name"></div>
+  <div class="field"><label for="a-last-{{ id }}">Last name</label><input id="a-last-{{ id }}" type="text" name="address[last_name]" value="{{ form.last_name }}" autocomplete="family-name"></div>
+</div>
+<div class="field"><label for="a-1-{{ id }}">Street and building</label><input id="a-1-{{ id }}" type="text" name="address[address1]" value="{{ form.address1 }}" autocomplete="address-line1"></div>
+<div class="field"><label for="a-2-{{ id }}">Floor and apartment <span style="font-weight:500;color:var(--muted)">(optional)</span></label><input id="a-2-{{ id }}" type="text" name="address[address2]" value="{{ form.address2 }}" autocomplete="address-line2"></div>
+<div class="two">
+  <div class="field"><label for="a-city-{{ id }}">City or area</label><input id="a-city-{{ id }}" type="text" name="address[city]" value="{{ form.city }}" autocomplete="address-level2"></div>
+  <div class="field"><label for="a-zip-{{ id }}">Postcode <span style="font-weight:500;color:var(--muted)">(optional)</span></label><input id="a-zip-{{ id }}" type="text" name="address[zip]" value="{{ form.zip }}" autocomplete="postal-code"></div>
+</div>
+<div class="field"><label for="a-country-{{ id }}">Country</label><select id="a-country-{{ id }}" name="address[country]" data-default="{{ form.country }}" autocomplete="country">{{ all_country_option_tags }}</select></div>
+<div class="field"><label for="a-phone-{{ id }}">Mobile number</label><input id="a-phone-{{ id }}" type="tel" name="address[phone]" value="{{ form.phone }}" autocomplete="tel"></div>
+<label class="fcheck"><input type="checkbox" name="address[default]" value="1"{% if form.set_as_default_checkbox %} checked{% endif %}>Make it my default address</label>

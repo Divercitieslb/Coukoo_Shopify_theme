@@ -1,0 +1,10 @@
+{%- comment -%} Phones and tablets: the bottom tab bar (Home, Categories, Search, Saved, Cart). {%- endcomment -%}
+<nav class="tabbar" aria-label="Shortcuts">
+  <a class="tab" href="{{ routes.root_url }}"{% if request.page_type == 'index' %} aria-current="page"{% endif %}>{% render 'icon', name: 'home' %}Home</a>
+  <button class="tab" type="button" data-open="menu" aria-controls="menu" aria-expanded="false">{% render 'icon', name: 'grid' %}Categories</button>
+  <button class="tab" type="button" data-focus-search>{% render 'icon', name: 'search' %}Search</button>
+  {%- if settings.wishlist_page != blank -%}
+    <a class="tab" href="{{ settings.wishlist_page.url }}"{% if page.handle == settings.wishlist_page.handle %} aria-current="page"{% endif %}>{% render 'icon', name: 'heart' %}Saved<span class="badge" data-wish-count></span></a>
+  {%- endif -%}
+  <button class="tab" type="button" data-open="cart" aria-controls="cart" aria-expanded="false" data-cart-label aria-label="Cart, {{ cart.item_count }} item{% if cart.item_count != 1 %}s{% endif %}">{% render 'icon', name: 'cart' %}Cart<span class="badge" data-cart-count data-n="{{ cart.item_count }}">{% if cart.item_count > 0 %}{{ cart.item_count }}{% endif %}</span></button>
+</nav>

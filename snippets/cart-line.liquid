@@ -1,0 +1,36 @@
+{%- comment -%}
+  One line of the cart (drawer and page). The quantity buttons and the bin are links to Shopify's own cart change,
+  so they work without JavaScript; theme.js turns them into in-place updates. item, line (its number, from 1).
+{%- endcomment -%}
+{%- liquid
+  assign less = item.quantity | minus: 1
+  assign more = item.quantity | plus: 1
+  assign base = routes.cart_change_url | append: '?line=' | append: line | append: '&quantity='
+-%}
+<li class="line-item" data-key="{{ item.key }}">
+  <a href="{{ item.url }}" tabindex="-1" aria-hidden="true">{% render 'product-media', product: item.product, media: item.variant.featured_media, sizes: '84px' %}</a>
+  <div>
+    <div class="li-top">
+      <div>
+        <a class="li-title" href="{{ item.url }}">{{ item.product.title | escape }}</a>
+        {%- unless item.product.has_only_default_variant -%}
+          <p class="li-var">{% for o in item.options_with_values %}{{ o.name }}: {{ o.value }}{% unless forloop.last %}, {% endunless %}{% endfor %}</p>
+        {%- endunless -%}
+        {%- for p in item.properties -%}
+          {%- assign first = p.first | slice: 0 -%}
+          {%- unless p.last == blank or first == '_' -%}<p class="li-var">{{ p.first }}: {{ p.last }}</p>{%- endunless -%}
+        {%- endfor -%}
+        {%- for d in item.line_level_discount_allocations -%}<p class="li-var">{{ d.discount_application.title }} (&minus;{{ d.amount | money }})</p>{%- endfor -%}
+      </div>
+      <a class="li-remove" href="{{ base }}0" data-line="{{ item.key }}" data-qty="0" aria-label="Remove {{ item.product.title | escape }}">{% render 'icon', name: 'trash' %}</a>
+    </div>
+    <div class="li-row">
+      <div class="qty" role="group" aria-label="Quantity of {{ item.product.title | escape }}">
+        <a href="{{ base }}{{ less }}" data-line="{{ item.key }}" data-qty="{{ less }}" data-d="-1" aria-label="One fewer">{% render 'icon', name: 'minus' %}</a>
+        <output aria-live="polite">{{ item.quantity }}</output>
+        <a href="{{ base }}{{ more }}" data-line="{{ item.key }}" data-qty="{{ more }}" data-d="1" aria-label="One more">{% render 'icon', name: 'plus' %}</a>
+      </div>
+      <span class="li-price">{% if item.original_line_price != item.final_line_price %}<s class="was">{{ item.original_line_price | money }}</s> {% endif %}{{ item.final_line_price | money }}</span>
+    </div>
+  </div>
+</li>

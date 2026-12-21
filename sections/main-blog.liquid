@@ -1,0 +1,22 @@
+{%- paginate blog.articles by 12 -%}
+<div class="wrap">
+  {% render 'crumbs', current: blog.title %}
+  <div class="pg-hd"><h1>{{ blog.title | escape }}</h1></div>
+  <div class="posts">
+    {%- for a in blog.articles -%}
+      <article class="post-card"><a href="{{ a.url }}">
+        {%- if a.image -%}{{ a.image | image_url: width: 900 | image_tag: widths: '360,600,900', sizes: '(min-width:1024px) 31vw, (min-width:640px) 46vw, 100vw', alt: a.image.alt | default: '', loading: 'lazy' }}{%- endif -%}
+        <h2>{{ a.title | escape }}</h2></a>
+        <p class="fine">{{ a.published_at | time_tag: format: 'date' }}</p>
+        <p>{{ a.excerpt_or_content | strip_html | truncatewords: 30 }}</p></article>
+    {%- else -%}
+      <p>No posts yet.</p>
+    {%- endfor -%}
+  </div>
+  {% render 'pager', paginate: paginate %}
+</div>
+{%- endpaginate -%}
+
+{% schema %}
+{ "name": "Blog", "settings": [] }
+{% endschema %}
